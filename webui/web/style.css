@@ -304,3 +304,6 @@ button.mini { padding: 2px 9px; font-size: 12px; letter-spacing: 0; text-transfo
 @media (max-width: 640px) { .cmdpick .cp-title { display: none; } .cmdpick-wrap { margin-left: 4px; } }
 .field-row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; }
 .cmd .tk { white-space: pre-wrap; }
+.pulls { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.pull { font-size: 12px; padding: 3px 10px; border-radius: 14px; background: transparent; border-style: dashed; color: var(--mute); }
+.pull:hover { color: var(--ink); }

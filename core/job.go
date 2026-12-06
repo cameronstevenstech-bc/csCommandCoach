@@ -64,6 +64,7 @@ type Job struct {
 	args    []string
 	line    string
 	dir     string
+	dry     bool
 	added   []string
 	display string
 
@@ -88,7 +89,7 @@ type progressParser interface {
 }
 
 func startJob(eng EngineInfo, req RunRequest) (*Job, error) {
-	j := &Job{engine: eng, done: make(chan struct{}), start: time.Now(), dir: req.Dir}
+	j := &Job{engine: eng, done: make(chan struct{}), start: time.Now(), dir: req.Dir, dry: req.Dry}
 	j.prog = Progress{Phase: "starting", Percent: -1, ETASeconds: -1}
 	run := append([]string(nil), req.Args...)
 	switch eng.ID {
@@ -102,7 +103,7 @@ func startJob(eng EngineInfo, req RunRequest) (*Job, error) {
 		j.parser = &lineParser{}
 	}
 	j.args = run
-	if eng.ID == "cmd" {
+	if eng.ID == "cmd" || eng.ID == "crontab" {
 		j.line = req.Line
 		j.display = req.Line
 	} else {
@@ -139,6 +140,26 @@ func (j *Job) run() {
 	defer close(j.done)
 	if j.engine.ID == "robocopy" {
 		j.robocopyPrescan()
+	}
+	if j.engine.ID == "crontab" {
+		j.mu.Lock()
+		j.prog.Phase = "running"
+		j.mu.Unlock()
+		code, err := j.runCrontabAdd(j.dry)
+		if err != nil {
+			j.info("%v", err)
+		}
+		j.mu.Lock()
+		ex := Exit{Code: code, OK: code == 0}
+		ex.Meaning = map[bool]string{true: "Done.", false: "Your crontab was not changed."}[code == 0]
+		if err != nil {
+			ex.Meaning = "Your crontab was not changed: " + err.Error()
+		}
+		j.exit = &ex
+		j.prog.Phase = "done"
+		j.prog.Percent = 100
+		j.mu.Unlock()
+		return
 	}
 	j.mu.Lock()
 	if j.stopped {
@@ -307,6 +328,11 @@ func explainExit(engine string, code int) Exit {
 			return Exit{Code: 0, OK: true, Meaning: "Finished. Every folder was searched."}
 		}
 		return Exit{Code: code, Meaning: "find reported a problem, most often 'Permission denied' on folders you can't read. The results it printed are still correct; scroll up for the messages."}
+	case "icacls":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Finished. icacls lists how many files it processed and how many failed just above."}
+		}
+		return Exit{Code: code, Meaning: "icacls couldn't process some files (often 'Access is denied'; run as administrator for system folders). Scroll up for the messages."}
 	case "cmd":
 		if code == 0 {
 			return Exit{Code: 0, OK: true, Meaning: "Finished."}

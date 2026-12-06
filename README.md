@@ -24,7 +24,7 @@ Get the latest files from the **[Releases](../../releases)** page:
 - The command builds up as you go, coloured by what each part does. Anything that deletes or changes files is red and underlined, and its tab turns red.
 - Point at any option, or any part of the command, to see what it does and how it changes the result. A plain-English panel sums up the whole command and warns about risky combinations and well-known traps.
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
-- Windows commands show **the PowerShell way** alongside.
+- Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
 
@@ -36,7 +36,8 @@ Each computer gets its own edition, chosen automatically:
 |---|---|---|
 | Copying | **rsync** | **Robocopy** |
 | Searching / loops | **find** | **FOR** |
-| Coming next | cron, ssh & scp, grep, Processes (ps, pgrep, pkill), dd, rm, tar, ln | ICACLS, FORFILES, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, FINDSTR & FIND, MKLINK, DIR, winget |
+| Scheduling / permissions | **cron** (with the systemd-timer way) | **ICACLS** |
+| Coming next | ssh & scp, grep, Processes (ps, pgrep, pkill), dd, rm, tar, ln | FORFILES, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, FINDSTR & FIND, MKLINK, DIR, winget |
 
 The full plan is in the project's `cscommandcoach/ROADMAP.md`. Tick **Show … commands too** in the command list to explore the other system's commands. They can be built and learned, but not run, on this computer.
 
@@ -44,10 +45,10 @@ On Linux, `rcopy` is a small RDMA network test program, not a Robocopy equivalen
 
 ## Install
 
-**Linux (.deb):** double-click `cscommandcoach_0.4.0_amd64.deb`, or run
+**Linux (.deb):** double-click `cscommandcoach_0.5.0_amd64.deb`, or run
 
 ```bash
-sudo apt install ./cscommandcoach_0.4.0_amd64.deb
+sudo apt install ./cscommandcoach_0.5.0_amd64.deb
 ```
 
 It adds `cscommandcoach` and an app-menu entry with the `>cs_` icon. Remove it with `sudo apt remove cscommandcoach`.
@@ -82,7 +83,9 @@ webui/web/
   registry.js                       how commands plug in, shared quoting helpers
   commands/copy.js                  rsync and Robocopy
   commands/find.js                  find
+  commands/cron.js                  cron, with the systemd timer way
   commands/for.js                   FOR, with the PowerShell way
+  commands/icacls.js                ICACLS, with the PowerShell way
   help.js, brand.js, fonts/         F1 help and About, the >cs_ logo, fonts
 winres/              Windows icon and version details
 packaging/           AppStream metadata for software centres (developer name, description, licence)
@@ -99,16 +102,20 @@ packaging/           AppStream metadata for software centres (developer name, de
   - Robocopy: `/L`
   - find: the action is swapped for `-print`, so you see the list
   - FOR: `echo` goes in front of the DO command
+  - cron: **Preview** shows your crontab with the new line, without saving
+  - ICACLS: shows the current permissions
 - Progress and time left are estimates.
 - Exit codes are translated into plain language.
 - Passwords can't be typed in for you. Use SSH keys, or copy the command into a terminal.
 
-## Testing status (0.4.0)
+## Testing status (0.5.0)
 
 | Area | Status |
 |---|---|
 | Linux window build: rsync, find | Tested: real runs, dry runs, delete confirmations, progress, the command list, help, narrow layouts |
 | find traps (`-size` rounding, `-mtime` whole days, `-delete` order) | Checked against GNU findutils 4.9 |
+| cron | Schedules, traps and next runs tested; **Add to my crontab** and **Preview** tested against a real crontab (backup, no edits to existing lines, duplicates skipped); cron's PATH checked on a real cron daemon; every systemd `OnCalendar` checked with `systemd-analyze` |
+| ICACLS | Command building checked in the interface against Microsoft's icacls reference. **Not yet run on Windows** |
 | `.deb` | Built, installed, run and removed on Ubuntu; menu entry validated |
 | Robocopy and FOR command building | Checked in the interface. FOR syntax checked against Microsoft's FOR reference |
 | Windows `.exe` (Robocopy runs, FOR via `cmd /c`) | Compiles, with its icon. **Not yet run on Windows** |

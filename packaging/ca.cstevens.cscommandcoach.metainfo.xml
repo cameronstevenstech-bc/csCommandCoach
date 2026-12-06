@@ -16,6 +16,7 @@
       explains every option in plain language, and warns about risky combinations and well-known traps.
     </p>
     <ul>
+      <li>rsync, find and cron on Linux; Robocopy, FOR and ICACLS on Windows</li>
       <li>Options grouped on tabs, with a colour-coded command that builds up as you go</li>
       <li>Point at any part of the command to see what it does and how it changes the result</li>
       <li>Dry runs and confirmations before anything is deleted or changed</li>
@@ -44,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.0" date="2026-12-06">
+      <description>
+        <p>Adds cron (Linux) with a schedule builder, a safe "add to my crontab" and the systemd-timer equivalent, and ICACLS (Windows) with the PowerShell equivalent.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-06">
       <description>
         <p>Renamed from csCopyCoach. Adds find (Linux) and FOR (Windows), and editions for each system.</p>

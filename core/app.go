@@ -20,7 +20,7 @@ import (
 
 const (
 	AppName    = "csCommandCoach"
-	AppVersion = "0.4.0"
+	AppVersion = "0.5.0"
 	AppURL     = "https://cstevens.ca"
 )
 
@@ -67,7 +67,7 @@ func (a *App) Info() Info {
 	home, _ := os.UserHomeDir()
 	in := Info{App: AppName, Version: AppVersion, URL: AppURL, OS: runtime.GOOS, Shell: a.Shell,
 		Home: home, PathSep: string(os.PathSeparator), CanPick: a.PickerFn != nil || nativePickerAvailable()}
-	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd()}
+	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls()}
 	in.Default = "rsync"
 	if runtime.GOOS == "windows" {
 		in.Default = "robocopy"
@@ -150,6 +150,22 @@ func findCmd() EngineInfo {
 	}
 	if p == "" {
 		e.WhyNotRun = "cmd.exe wasn't found."
+		return e
+	}
+	e.Path, e.CanRun = p, true
+	return e
+}
+
+// findIcacls is the Windows permissions tool.
+func findIcacls() EngineInfo {
+	e := EngineInfo{ID: "icacls", Name: "icacls"}
+	if runtime.GOOS != "windows" {
+		e.WhyNotRun = "ICACLS changes Windows (NTFS) permissions, so on this computer csCommandCoach can build and copy it but not run it."
+		return e
+	}
+	p, err := exec.LookPath("icacls")
+	if err != nil {
+		e.WhyNotRun = "icacls.exe wasn't found on the PATH."
 		return e
 	}
 	e.Path, e.CanRun = p, true
@@ -264,6 +280,7 @@ type RunRequest struct {
 	Args   []string `json:"args"`
 	Line   string   `json:"line"`
 	Dir    string   `json:"dir"`
+	Dry    bool     `json:"dry"`
 }
 
 func (a *App) Start(req RunRequest) (StartResult, error) {
@@ -282,6 +299,10 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findFind()
 	case "cmd":
 		eng = findCmd()
+	case "crontab":
+		eng = findCrontab()
+	case "icacls":
+		eng = findIcacls()
 	default:
 		return StartResult{}, errors.New("unknown engine " + req.Engine)
 	}
@@ -294,7 +315,7 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 	if req.Dir != "" && !isDir(req.Dir) {
 		return StartResult{}, errors.New("the 'run in' folder doesn't exist: " + req.Dir)
 	}
-	if req.Engine == "cmd" && strings.TrimSpace(req.Line) == "" {
+	if (req.Engine == "cmd" || req.Engine == "crontab") && strings.TrimSpace(req.Line) == "" {
 		return StartResult{}, errors.New("there's no command to run")
 	}
 	j, err := startJob(eng, req)

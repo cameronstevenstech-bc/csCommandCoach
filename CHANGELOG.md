@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 — 6 Dec 2026
+- **New: cron** (Linux).
+  - **Schedule builder:** the five time fields and `@` shortcuts, a plain-English description, and the next three run times.
+  - **Warnings for the traps:** cron's short PATH (checked: `/usr/bin:/bin` on Ubuntu), `%` meaning new line (escaped automatically), day-of-month OR day-of-week, every-minute accidents, `sudo` in cron, lost output, and clock changes at 2 am.
+  - **Use my rsync / find command** buttons put a command you built straight into the schedule, with the program's full path.
+  - **Options:** log file or discard output, start folder, `flock` to stop overlapping runs, lower priority.
+  - **Add to my crontab** backs up your current crontab, never edits existing lines, adds a dated comment, and skips exact duplicates. **Preview** shows the result without changing anything.
+  - **The systemd timer way:** the matching `.service` and `.timer` files, with `Persistent=true` and the commands to enable them. Every generated `OnCalendar` expression was checked with `systemd-analyze calendar`.
+- **New: ICACLS** (Windows).
+  - **Actions:** show, back up (`/save`), grant / grant:r, deny, remove, inheritance, reset, owner and restore.
+  - **Rights and inheritance:** the basic rights, inheritance flags `(OI)(CI)(IO)(NP)`, and SIDs for common accounts (works on any language of Windows).
+  - **Scope options:** `/T`, `/C`, `/L` and `/Q`.
+  - **Dry run** shows the current permissions. Warnings cover deny, `/inheritance:r`, and `/T` on drives or system folders.
+  - **The PowerShell way:** `Get-Acl` / `Set-Acl` with `-WhatIf`.
+- The side panel shows "the other way" for any command: PowerShell for Windows commands, systemd timers for cron.
+- Commands can relabel the Run and Dry run buttons (e.g. *Add to my crontab* / *Preview*).
+
 ## 0.4.0 — 6 Dec 2026
 - **Renamed csCopyCoach to csCommandCoach.** The rsync/Robocopy switch is now a list of commands, and each command is its own module in `webui/web/commands/`.
 - **Two editions, chosen automatically:** Linux edition ("active man pages") and Windows edition ("Command Prompt & PowerShell"). The other system's commands can be shown in build-and-learn mode.

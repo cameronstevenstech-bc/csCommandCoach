@@ -133,3 +133,25 @@ func TestRunDirMustExist(t *testing.T) {
 		t.Fatal("expected an error for a missing run-in folder")
 	}
 }
+
+// TestCrontabDryRun previews an addition without changing the crontab.
+func TestCrontabDryRun(t *testing.T) {
+	if _, err := exec.LookPath("crontab"); err != nil {
+		t.Skip("no crontab")
+	}
+	a := New("test")
+	if _, err := a.Start(RunRequest{Engine: "crontab", Line: "0 2 * * 0 echo hello", Dry: true}); err != nil {
+		t.Fatal(err)
+	}
+	a.Wait()
+	s := a.Poll(0)
+	found := false
+	for _, l := range s.Lines {
+		if strings.Contains(l.Text, "+ 0 2 * * 0 echo hello") {
+			found = true
+		}
+	}
+	if s.Exit == nil || !s.Exit.OK || !found {
+		t.Fatalf("dry run: %+v %+v", s.Exit, s.Lines)
+	}
+}

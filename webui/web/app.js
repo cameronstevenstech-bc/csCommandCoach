@@ -140,7 +140,9 @@ function renderFields() {
     if (fd.kind === "check") return `<label class="wrap-opt"><input type="checkbox" data-field="${fd.id}" ${f[fd.id] ? "checked" : ""}> <span data-flabel="${fd.id}">${lab}</span></label>`;
     if (fd.kind === "seg") return `<div class="path-row"><label>${esc(lab)}</label><div class="seg">${fd.choices.map(([v, t]) => `<button data-seg="${fd.id}" data-v="${v}" aria-pressed="${(f[fd.id] || fd.choices[0][0]) === v}">${esc(t)}</button>`).join("")}</div></div>`;
     const input = `<input data-field="${fd.id}" spellcheck="false" autocomplete="off" value="${esc(f[fd.id] || "")}" placeholder="${esc(val(fd.ph, fc) || "")}" ${fd.width ? `style="width:${fd.width}"` : ""} ${fd.dot ? `class="in-${fd.dot}"` : ""}>`;
-    return `<div class="path-row"><label>${dot}<span data-flabel="${fd.id}">${esc(lab)}</span></label><div class="path-input">${input}${fd.kind === "path" ? `<button data-browse="${fd.id}">Browse…</button>` : ""}</div></div>`;
+    const pulls = (fd.pull || []).filter(id => COMMANDS[id] && COMMANDS[id].os === c.os).map(id =>
+      `<button class="pull" data-pull="${id}" data-into="${fd.id}" title="Use the ${esc(COMMANDS[id].name)} command you built">Use my ${esc(COMMANDS[id].name)} command</button>`).join("");
+    return `<div class="path-row"><label>${dot}<span data-flabel="${fd.id}">${esc(lab)}</span></label><div class="path-input">${input}${fd.kind === "path" ? `<button data-browse="${fd.id}">Browse…</button>` : ""}</div>${pulls ? `<div class="pulls">${pulls}</div>` : ""}</div>`;
   });
   // fields marked inline share one row
   let out = "", row = [];
@@ -231,6 +233,7 @@ function renderCommand() {
   const c = C(), ei = engineInfo(c.engine), ctx = makeCtx(false), ready = c.ready(ctx);
   const running = !!(JOB.lastStatus && JOB.lastStatus.running);
   $("#btnRun").disabled = $("#btnDry").disabled = !ei.canRun || !ready || running;
+  $("#btnRun").textContent = c.runLabel || "Run"; $("#btnDry").textContent = c.dryLabel || "Dry run";
   $("#runNote").textContent = !ei.canRun ? "Build and learn only on this computer: copy the command to use it elsewhere." : !ready ? c.needsText : "";
 }
 
@@ -238,9 +241,10 @@ function renderSummary() {
   const ctx = makeCtx(false), { L, W } = C().summary.call(C(), ctx);
   $("#summary").innerHTML = L.map(x => `<li>${x}</li>`).join("");
   $("#warnings").innerHTML = W.map(([k, t]) => `<div class="warn ${k}">${t}</div>`).join("");
-  const ps = C().powershell ? C().powershell.call(C(), ctx) : null;
-  $("#psCard").hidden = !ps;
-  if (ps) { $("#psCode").textContent = ps.code; $("#psNotes").textContent = ps.notes; }
+  const c = C();
+  const alt = c.alt ? c.alt.call(c, ctx) : c.powershell ? { title: "The PowerShell way", ...c.powershell.call(c, ctx) } : null;
+  $("#psCard").hidden = !alt;
+  if (alt) { $("#psTitle").textContent = alt.title; $("#psCode").textContent = alt.code; $("#psNotes").textContent = alt.notes; }
 }
 
 const TIP = () => `<h3>Explain</h3><p class="ex-tip">Point at any option, or any coloured part of the command below, to see what it does and how it changes the result.</p>
@@ -310,6 +314,8 @@ function wire() {
   FL.addEventListener("click", e => {
     const s = e.target.closest("[data-seg]");
     if (s) { F()[s.dataset.seg] = s.dataset.v; FL.querySelectorAll(`[data-seg="${s.dataset.seg}"]`).forEach(b => b.setAttribute("aria-pressed", b === s)); refresh(); return; }
+    const pl = e.target.closest("[data-pull]");
+    if (pl) { pullCommand(pl.dataset.pull, pl.dataset.into); return; }
     const b = e.target.closest("[data-browse]");
     if (b) { const fd = C().fields.find(x => x.id === b.dataset.browse); browse(fd.id, fd.browse); }
   });
@@ -384,7 +390,7 @@ function wire() {
   });
 
   $("#btnCopy").onclick = copyCommand;
-  $("#btnCopyPs").onclick = () => copyText($("#psCode").textContent).then(() => toast("PowerShell version copied"));
+  $("#btnCopyPs").onclick = () => copyText($("#psCode").textContent).then(() => toast("Copied"));
   $("#btnRun").onclick = () => run(false);
   $("#btnDry").onclick = () => run(true);
   $("#btnStop").onclick = () => api("Stop").catch(err => toast(err.message));
@@ -399,6 +405,22 @@ function wire() {
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
     else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = C().groups[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
   });
+}
+
+// Builds another command (e.g. the rsync you set up) and puts it in a field, with the program's full path
+function pullCommand(id, field) {
+  const keep = S.cmd;
+  if (!S.per[id]) initPer(id);
+  S.cmd = id;
+  const c = C(), ready = c.ready(makeCtx(false)), b = build(false);
+  S.cmd = keep;
+  if (!ready) { toast(`Set up ${c.name} first (switch to it in the command list)`); return; }
+  const ei = engineInfo(c.engine);
+  let text = commandText(b);
+  if (ei.path && text.startsWith(c.name.toLowerCase() + " ")) text = ei.path + text.slice(c.name.length);
+  F()[field] = text;
+  const i = document.querySelector(`input[data-field="${field}"]`); if (i) i.value = text;
+  refresh(); toast(`Using your ${c.name} command`);
 }
 
 function insertIntoDo(mod) {
@@ -473,13 +495,13 @@ async function run(dry) {
     if (!ok) return;
   }
   try {
-    const r = await api("Start", { engine: c.engine, args: b.line === null ? b.args : [], line: b.line || "", dir: b.dir || "" });
+    const r = await api("Start", { engine: c.engine, args: b.line === null ? b.args : [], line: b.line || "", dir: b.dir || "", dry: !!dry });
     openTerm(r, dry);
   } catch (err) { toast(err.message || String(err)); }
 }
 function confirmDanger(list, b) {
   return new Promise(res => {
-    $("#confirmBody").innerHTML = `<h2>This command changes or deletes files</h2>
+    $("#confirmBody").innerHTML = `<h2>${esc(C().confirmTitle || "This command changes or deletes files")}</h2>
       <ul>${list.map(([f, eff]) => `<li><code>${esc(f)}</code>: ${esc(eff)}</li>`).join("")}</ul>
       <p style="font:13px var(--mono);background:#0A141B;padding:8px 10px;border-radius:8px;word-break:break-all">${esc(commandText(b))}</p>
       <p>A dry run shows exactly what would be affected without changing anything.</p>
