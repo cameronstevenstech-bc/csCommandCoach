@@ -1,0 +1,23 @@
+# Checks every push and pull request: vet, tests (with real rsync and find),
+# and that the Linux, Windows and .deb builds still work.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y rsync binutils-mingw-w64-x86-64
+      - name: Vet and test
+        run: ./build.sh test
+      - name: Window build (Linux + Windows) and .deb
+        run: ./build.sh && ./build.sh deb

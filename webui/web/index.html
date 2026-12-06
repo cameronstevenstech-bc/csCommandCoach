@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  csCommandCoach — build, learn and run the command-line tools people find tricky.
+  Copyright (c) 2026 Cameron Stevens / csTechnologies — https://cstevens.ca
+  Released under the MIT License. Fonts: Space Grotesk and JetBrains Mono (SIL Open Font License).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>csCommandCoach</title>
+<link rel="icon" href="icon-256.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand" title="About csCommandCoach"></div>
+  <div class="title"><b>cs</b>CommandCoach<span class="by" id="edition"></span></div>
+  <div class="cmdpick-wrap">
+    <button class="cmdpick" id="cmdPick" aria-haspopup="menu" title="Choose a command"></button>
+    <div class="cmdmenu" id="cmdMenu" role="menu" hidden></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="ghost" id="btnExplain" title="Show the Explain and summary panel">Explain</button>
+  <button class="ghost" id="btnHelp" title="Help (F1)">Help <kbd>F1</kbd></button>
+  <button class="ghost" id="btnAbout">About</button>
+</header>
+
+<main>
+  <section class="build" id="build">
+    <div class="card paths">
+      <div class="engine-note" id="engineNote"></div>
+      <div id="fields" class="fields"></div>
+    </div>
+
+    <div class="presets" id="presets"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Option groups"></div>
+    <div id="groups"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card explain" id="explain"></div>
+    <div class="card summary">
+      <h3>What this command will do</h3>
+      <ul id="summary"></ul>
+      <div id="warnings"></div>
+    </div>
+    <div class="card ps" id="psCard" hidden>
+      <h3>The PowerShell way <button class="ghost mini" id="btnCopyPs" title="Copy the PowerShell version">Copy</button></h3>
+      <pre id="psCode"></pre>
+      <p id="psNotes"></p>
+    </div>
+  </aside>
+</main>
+
+<footer class="dock">
+  <div class="cmd-head">
+    <span class="lbl">Command</span>
+    <div class="legend" id="legend"></div>
+    <label class="compact" id="compactRow" title="rsync lets you join short options, e.g. -a -v -h becomes -avh"><input type="checkbox" id="compact"> Join short options</label>
+  </div>
+  <div class="cmd" id="cmd" aria-live="polite"></div>
+  <div class="actions">
+    <span class="runnote" id="runNote"></span>
+    <button id="btnCopy">Copy command</button>
+    <button id="btnDry" class="secondary">Dry run</button>
+    <button id="btnRun" class="primary">Run</button>
+  </div>
+</footer>
+
+<!-- Terminal -->
+<div class="term" id="term" hidden>
+  <div class="term-bar">
+    <span class="term-title">Terminal</span>
+    <span class="term-state" id="termState"></span>
+    <div class="spacer"></div>
+    <button class="ghost" id="btnCopyLog">Copy output</button>
+    <button class="danger" id="btnStop">Stop</button>
+    <button class="ghost" id="btnTermClose" title="Hide the terminal">✕</button>
+  </div>
+  <div class="prog">
+    <div class="bar"><div class="fill" id="progFill"></div></div>
+    <div class="prog-stats" id="progStats"></div>
+    <div class="prog-note">Estimates only: the program skips files that are already up to date, and speed changes as it goes.</div>
+  </div>
+  <pre class="log" id="log"></pre>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="mHelp" hidden><div class="dialog help"><div class="help-nav" id="helpNav"></div><div class="help-body" id="helpBody"></div><button class="x" data-close>✕</button></div></div>
+<div class="modal" id="mAbout" hidden><div class="dialog about" id="aboutBody"></div></div>
+<div class="modal" id="mConfirm" hidden><div class="dialog confirm" id="confirmBody"></div></div>
+<div class="modal" id="mPicker" hidden><div class="dialog picker">
+  <div class="pk-head"><b id="pkTitle">Choose a folder</b><button class="x" data-close>✕</button></div>
+  <div class="pk-path"><button id="pkUp" title="Up one folder">↑</button><input id="pkPath" spellcheck="false"><label><input type="checkbox" id="pkHidden"> hidden</label></div>
+  <div class="pk-main"><div class="pk-places" id="pkPlaces"></div><div class="pk-list" id="pkList"></div></div>
+  <div class="pk-foot"><span id="pkErr"></span><button data-close>Cancel</button><button class="primary" id="pkOk">Use this folder</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="brand.js"></script>
+<script src="registry.js"></script>
+<script src="commands/copy.js"></script>
+<script src="commands/find.js"></script>
+<script src="commands/for.js"></script>
+<script src="help.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

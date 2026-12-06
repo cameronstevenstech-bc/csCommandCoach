@@ -19,3 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---------------------------------------------------------------------------
+Bundled fonts (webui/web/fonts/) are not covered by the MIT License above:
+Space Grotesk and JetBrains Mono are licensed under the SIL Open Font
+License 1.1 (see webui/web/fonts/OFL-SpaceGrotesk.txt and OFL-JetBrainsMono.txt).

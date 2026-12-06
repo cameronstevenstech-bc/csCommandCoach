@@ -1,0 +1,24 @@
+// Windows resources for cscommandcoach.exe: icon and version details.
+// build.sh turns this into rsrc_windows_amd64.syso, which Go links automatically.
+1 ICON "cscommandcoach.ico"
+1 VERSIONINFO
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "csTechnologies"
+      VALUE "FileDescription", "csCommandCoach - build, learn and run tricky commands"
+      VALUE "FileVersion", "0.4.0"
+      VALUE "ProductName", "csCommandCoach"
+      VALUE "ProductVersion", "0.4.0"
+      VALUE "LegalCopyright", "(c) 2026 Cameron Stevens. MIT Licence."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

@@ -1,0 +1,7 @@
+# Keep Unix line endings on scripts and source, even when cloned on Windows,
+# so build.sh still runs after a Windows checkout.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.ttf binary
+*.syso binary

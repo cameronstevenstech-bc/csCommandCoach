@@ -1,0 +1,86 @@
+// csCommandCoach in-app help (F1) and About box.
+"use strict";
+
+function helpSections(cmd, info) {
+  const link = (u, t) => `<a href="#" data-url="${u}">${t || u}</a>`;
+  const ref = cmd.groups.map(g => {
+    const rows = cmd.options.filter(o => o.g === g.id).map(o => `<tr class="ref-row" id="ref-${o.id}"><td class="ref-flag" style="color:${g.color}">${escH(o.flag)}</td>
+      <td><b>${escH(o.label)}</b>${o.risk === "danger" ? ' <span class="risk danger">deletes</span>' : o.risk === "caution" ? ' <span class="risk caution">care</span>' : ""}<br>${escH(o.what)}<br><span style="color:var(--mute)">${escH(o.effect)}</span>${o.def ? `<br><span style="color:var(--dim)">Default: ${escH(o.def)}</span>` : ""}</td></tr>`).join("");
+    return `<h3 style="color:${g.color}">${escH(g.name)}</h3><table>${rows}</table>`;
+  }).join("");
+  const manuals = { rsync: ["https://download.samba.org/pub/rsync/rsync.1", "the rsync manual"], robocopy: ["https://learn.microsoft.com/windows-server/administration/windows-commands/robocopy", "Microsoft's Robocopy reference"],
+    find: ["https://www.gnu.org/software/findutils/manual/html_mono/find.html", "the GNU find manual"], for: ["https://learn.microsoft.com/windows-server/administration/windows-commands/for", "Microsoft's FOR reference"] }[cmd.id];
+  const own = (cmd.help ? cmd.help(info) : []).map(s => ({ ...s, sub: true }));
+  const ed = info.os === "windows" ? "Windows edition (Command Prompt &amp; PowerShell)" : "Linux edition (active man pages)";
+
+  return [
+    { id: "start", title: "Getting started", html: `
+      <h1>csCommandCoach help</h1>
+      <p>csCommandCoach builds command lines for tools people find tricky, explains every part, and can run them for you. This is the <b>${ed}</b>. Use it to learn how a command works, or just to get a job done safely.</p>
+      <ol>
+        <li><b>Pick a command</b> from the list at the top (now: <b>${escH(cmd.name)}</b>, ${escH(cmd.title.toLowerCase())}). Tick <i>Show … commands too</i> in that list to explore the other system's commands (build and learn only).</li>
+        <li><b>Fill in the boxes</b> at the top: folders, files or text the command works on. <i>Browse…</i> picks a folder.</li>
+        <li><b>Start from a preset</b>, or tick options yourself. Options are grouped on tabs; the number on a tab is how many of its options are on, and a tab turns red when anything that deletes files is switched on.</li>
+        <li><b>Read the command</b> at the bottom and the <i>What this command will do</i> panel. Windows commands also show <i>The PowerShell way</i>.</li>
+        <li><b>Copy the command</b> to use in a terminal or script, or <b>Dry run</b> to preview, then <b>Run</b>.</li>
+      </ol>
+      <p>Point at any option or any part of the command and the <i>Explain</i> panel tells you what it does and how it changes the result. Pressing <code>F1</code> while pointing at an option opens its entry in the option reference.</p>
+      <p><b>Smaller windows:</b> tab names shorten, then become coloured dots with their counts. Below about 920 pixels wide, the Explain and summary panel slides out from the <b>Explain</b> button (<code>Esc</code> closes it), and the logo opens About.</p>` },
+    { id: "read", title: "Reading the command", html: `
+      <h2>Reading the command</h2>
+      <p>The command at the bottom is coloured by what each part does. The colours for <b>${escH(cmd.name)}</b>:</p>
+      <table><tr><td style="color:var(--c-prog)"><b>orange</b></td><td>the program and its keywords</td></tr>
+        ${(cmd.legend || []).map(([, n, c]) => `<tr><td style="color:${c}"><b>●</b></td><td>${escH(n)}</td></tr>`).join("")}
+        ${cmd.groups.map(g => `<tr><td style="color:${g.color}"><b>${g.slot === "delete" ? "<u>●</u>" : "●"}</b></td><td>${escH(g.name)}${g.slot === "delete" ? " (red, wavy underline when it deletes or changes files)" : ""}</td></tr>`).join("")}</table>
+      <p>Click a coloured option in the command to open its tab and jump to its card. Paths and patterns are quoted the way the shell expects: single quotes for Linux commands, double quotes for the Command Prompt.</p>
+      <p>Layout of ${escH(cmd.name)}: <code>${escH(cmd.layout)}</code></p>` },
+    { id: "cmd-sep", title: "About " + cmd.name, html: `<h2 style="color:var(--accent2)">${escH(cmd.name)}: ${escH(cmd.title)}</h2><p>${escH(cmd.about)}</p>${manuals ? `<p>Full manual: ${link(manuals[0], manuals[1])}.</p>` : ""}` },
+    ...own,
+    { id: "ref", title: cmd.name + " option reference", html: `
+      <h2>${escH(cmd.name)} option reference</h2>
+      <p>Every option csCommandCoach offers for ${escH(cmd.name)}. Pick another command at the top to see its list.</p>${ref}` },
+    { id: "run", title: "Dry runs, running & Stop", html: `
+      <h2>Dry runs, running and stopping</h2>
+      <p><b>Dry run</b> shows what the command would do without changing anything (each command does this its own way, explained in its help). <b>Run</b> does it for real. Both open the terminal panel, which shows everything the program prints.</p>
+      <p>Commands that delete or change files ask first, with a <i>Dry run first</i> button. <b>Stop</b> interrupts the program; on Linux it's asked to stop cleanly first.</p>
+      <p>Progress bars appear for commands that can report progress, such as copies; other commands show a moving bar and a count of output lines. Progress and time left are estimates.</p>
+      <p><b>Passwords:</b> csCommandCoach can't type passwords. For commands that need administrator rights or SSH passwords, copy the command and run it in a terminal yourself.</p>` },
+    { id: "exit", title: "Exit codes", html: `
+      <h2>Exit codes</h2>
+      <p>Every program finishes with a number, shown in the terminal's title bar with its meaning. 0 usually means success. rsync and find use other numbers for errors (find uses 1 when some folders couldn't be read). Robocopy is different: it adds codes together, and <b>anything below 8 is success</b> (1 copied, 2 extras found, 4 mismatches; 8 failures, 16 serious error). FOR finishes with the code of the last command it ran.</p>` },
+    { id: "keys", title: "Keyboard shortcuts", html: `
+      <h2>Keyboard shortcuts</h2>
+      <table><tr><td><code>F1</code></td><td>Help (opens the reference entry for the option under the pointer)</td></tr>
+        <tr><td><code>Ctrl+Shift+C</code></td><td>Copy the command</td></tr>
+        <tr><td><code>Alt+1</code> … <code>Alt+${cmd.groups.length}</code></td><td>Switch option tab</td></tr>
+        <tr><td><code>←</code> <code>→</code></td><td>Move between tabs when a tab has focus</td></tr>
+        <tr><td><code>Esc</code></td><td>Close a dialog, the command list or the Explain panel</td></tr>
+        <tr><td><code>Enter</code></td><td>In a pattern box, add the pattern (separate several with commas)</td></tr></table>` },
+    { id: "licence", title: "Licence & credits", html: `
+      <h2>Licence and credits</h2>
+      <p>csCommandCoach ${escH(info.version || "")} is free, open-source software by Cameron Stevens / csTechnologies (${link("https://cstevens.ca", "cstevens.ca")}), released under the MIT Licence. It was built with Claude.</p>
+      <p>Fonts: Space Grotesk and JetBrains Mono, both under the SIL Open Font License 1.1. The Three Sisters outline in the logo is traced from Cameron's photographs of Fernie, BC.</p>
+      <p>rsync is developed by the rsync project (${link("https://rsync.samba.org", "rsync.samba.org")}); find is part of GNU findutils. Robocopy and the Command Prompt are part of Microsoft Windows.</p>` },
+  ];
+}
+
+function aboutHTML(info) {
+  const li = a => a.map(x => `<li>${x}</li>`).join("");
+  return `${skyline()}<button class="x" data-close title="Close">✕</button><div class="about-in">
+    <div class="top-row">${mark(120)}<div><div class="word"><b>cs</b>Technologies</div>
+      <div class="url"><a href="#" data-url="https://cstevens.ca">cstevens.ca</a> &nbsp;·&nbsp; Cameron Stevens &nbsp;·&nbsp; Fernie, BC</div></div></div>
+    <p class="appline"><b>csCommandCoach ${info.version || ""}</b> — ${info.os === "windows" ? "Windows edition: Command Prompt &amp; PowerShell" : "Linux edition: active man pages"}. Build a command, understand every part, then run it.</p>
+    <div class="cols">
+      <div class="col"><div class="h">PERSONAL</div><ul>${li([
+        "Lives in Fernie, BC, in the Elk Valley, and paints its heritage streets from his own photographs",
+        "Road trips and overlanding, Linux, and keeping older hardware running",
+        "Builds software as low-cost gifts to the world, to help people get along better with technology"])}</ul></div>
+      <div class="col"><div class="h">PROFESSIONAL</div><ul>${li([
+        "Enterprise Support Analyst at Shinydocs since 2022",
+        "Scripts in PowerShell and bash; builds apps in Go with Wails",
+        "Open-source tools: csPrompter, SpiderWebs, fstab Manager, Fernie.BC Screen Saver",
+        "Writes Cameron&rsquo;s Technical Tricks (camstechtricks.blogspot.com)"])}</ul></div>
+    </div></div>
+    <div class="motto"><span class="o">&gt;</span>Happy to help, any time.<span class="o">_</span></div>
+    <div class="legal">MIT Licence · Built with Claude by csTechnologies<br>Fonts: Space Grotesk, JetBrains Mono (SIL OFL)</div>`;
+}
