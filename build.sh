@@ -34,6 +34,8 @@ deb() {
     "$P/usr/share/icons/hicolor/256x256/apps" "$P/usr/share/doc/cscommandcoach"
   install -m 0755 dist/cscommandcoach "$P/usr/bin/cscommandcoach"
   install -m 0644 webui/web/icon-256.png "$P/usr/share/icons/hicolor/256x256/apps/cscommandcoach.png"
+  # AppStream metadata: gives software centres the developer name, description and licence
+  install -D -m 0644 packaging/ca.cstevens.cscommandcoach.metainfo.xml "$P/usr/share/metainfo/ca.cstevens.cscommandcoach.metainfo.xml"
   cat > "$P/usr/share/applications/cscommandcoach.desktop" <<DESK
 [Desktop Entry]
 Type=Application

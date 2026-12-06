@@ -85,6 +85,7 @@ webui/web/
   commands/for.js                   FOR, with the PowerShell way
   help.js, brand.js, fonts/         F1 help and About, the >cs_ logo, fonts
 winres/              Windows icon and version details
+packaging/           AppStream metadata for software centres (developer name, description, licence)
 ```
 
 **Adding a command:** create a file in `webui/web/commands/` that calls `registerCommand({...})`, with its options, presets, input fields, `build`, `summary`, optional `danger`, `explain`, `powershell` and `help`. Then add a `<script>` line for it in `index.html`. If it needs to run, add an engine in `core/app.go`. The tabs, Explain panel, help reference and terminal come for free.

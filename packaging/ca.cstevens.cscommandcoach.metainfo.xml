@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata: what software centres (KDE Discover, GNOME Software)
+     show for csCommandCoach, including the developer instead of "Unknown author". -->
+<component type="desktop-application">
+  <id>ca.cstevens.cscommandcoach</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>csCommandCoach</name>
+  <summary>Build, learn and run tricky command-line tools</summary>
+  <developer id="ca.cstevens">
+    <name>Cameron Stevens / csTechnologies</name>
+  </developer>
+  <description>
+    <p>
+      csCommandCoach builds command lines for tools people find tricky, such as rsync and find,
+      explains every option in plain language, and warns about risky combinations and well-known traps.
+    </p>
+    <ul>
+      <li>Options grouped on tabs, with a colour-coded command that builds up as you go</li>
+      <li>Point at any part of the command to see what it does and how it changes the result</li>
+      <li>Dry runs and confirmations before anything is deleted or changed</li>
+      <li>Runs the command in a built-in terminal, with estimated progress for copies</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">cscommandcoach.desktop</launchable>
+  <icon type="stock">cscommandcoach</icon>
+  <url type="homepage">https://cstevens.ca</url>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>rsync</keyword>
+    <keyword>find</keyword>
+    <keyword>command line</keyword>
+    <keyword>terminal</keyword>
+    <keyword>backup</keyword>
+    <keyword>learn</keyword>
+  </keywords>
+  <provides>
+    <binary>cscommandcoach</binary>
+  </provides>
+  <recommends>
+    <display_length compare="ge">768</display_length>
+  </recommends>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.4.0" date="2026-12-06">
+      <description>
+        <p>Renamed from csCopyCoach. Adds find (Linux) and FOR (Windows), and editions for each system.</p>
+      </description>
+    </release>
+  </releases>
+</component>
