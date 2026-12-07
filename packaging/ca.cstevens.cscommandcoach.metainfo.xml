@@ -47,7 +47,7 @@
   <releases>
     <release version="0.5.2" date="2026-12-06">
       <description>
-        <p>The command list is replaced by the slider alone, with a red/green light (Alt+W / Alt+L) to add the other system's commands, and a line in the header that explains whatever you point at.</p>
+        <p>The command list is replaced by the slider alone, with a blue light (Alt+W / Alt+L) to add the other system's commands, and a line in the header that explains whatever you point at.</p>
       </description>
     </release>
     <release version="0.5.1" date="2026-12-06">

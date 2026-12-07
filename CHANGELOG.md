@@ -2,7 +2,7 @@
 
 ## 0.5.2 — 6 Dec 2026
 - The command drop-down list is gone; the slider is the only way to change command.
-- A red/green light to the left of the slider adds the other system's commands: red is this system's only, green is both. **Alt+W** toggles it in the Linux edition, **Alt+L** in the Windows edition. The choice is remembered.
+- A blue light to the right of the slider adds the other system's commands: dark is this system's only, lit is both. **Alt+W** toggles it in the Linux edition, **Alt+L** in the Windows edition. The choice is remembered.
 - Point at anything in the header and a line under Help and About explains it. The header is a little taller to hold that line, so nothing pops up over the page. In narrow windows the line moves under the slider.
 - The header fits at every window width from 420 pixels up (checked at twelve widths).
 

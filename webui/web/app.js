@@ -129,8 +129,8 @@ function renderHeader() {
   led.setAttribute("aria-label", `Show ${other} commands too`);
   const key = edition() === "linux" ? "Alt+W" : "Alt+L";
   led.dataset.hint = S.showOther
-    ? `Green: ${other} commands are in the slider too, to build and learn (they can't run here). Click or ${key} to hide them.`
-    : `Red: ${ed.name} commands only. Click or ${key} to add ${other} commands, to build and learn.`;
+    ? `Lit: ${other} commands are in the slider too (build and learn only). Click or ${key} to hide them.`
+    : `Dark: ${ed.name} commands only. Click or ${key} to add ${other} commands, to build and learn.`;
   setHint();
   const ei = engineInfo(c.engine);
   let note = "";

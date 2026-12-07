@@ -25,7 +25,7 @@ Get the latest files from the **[Releases](../../releases)** page:
 - Point at any option, or any part of the command, to see what it does and how it changes the result. A plain-English panel sums up the whole command and warns about risky combinations and well-known traps.
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
 - Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
-- **‹ ›** at the top step between commands (or **Alt+←** / **Alt+→**, or click a dot). The light to the left adds the other system's commands: red is off, green is on (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
+- **‹ ›** at the top step between commands (or **Alt+←** / **Alt+→**, or click a dot). The blue light to the right adds the other system's commands: lit is on, dark is off (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
 - Point at anything in the header and a line under Help and About explains it.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
@@ -41,7 +41,7 @@ Each computer gets its own edition, chosen automatically:
 | Scheduling / permissions | **cron** (with the systemd-timer way) | **ICACLS** |
 | Coming next | ssh & scp, grep, Processes (ps, pgrep, pkill), dd, rm, tar, ln | FORFILES, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, FINDSTR & FIND, MKLINK, DIR, winget |
 
-The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the red light beside the slider (it turns green) to explore the other system's commands. They can be built and learned, but not run, on this computer.
+The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the blue light beside the slider (it lights up) to explore the other system's commands. They can be built and learned, but not run, on this computer.
 
 On Linux, `rcopy` is a small RDMA network test program, not a Robocopy equivalent; rsync is.
 
