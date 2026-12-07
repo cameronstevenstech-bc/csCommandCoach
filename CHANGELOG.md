@@ -1,10 +1,15 @@
 # Changelog
 
+## 0.5.2 — 6 Dec 2026
+- The command drop-down list is gone; the slider is the only way to change command.
+- A red/green light to the left of the slider adds the other system's commands: red is this system's only, green is both. **Alt+W** toggles it in the Linux edition, **Alt+L** in the Windows edition. The choice is remembered.
+- Point at anything in the header and a line under Help and About explains it. The header is a little taller to hold that line, so nothing pops up over the page. In narrow windows the line moves under the slider.
+- The header fits at every window width from 420 pixels up (checked at twelve widths).
+
 ## 0.5.1 — 6 Dec 2026
 - The command picker is now a slider: **‹ cron — Run a command on a schedule ›**.
   - Step with the **‹ ›** arrows or **Alt+← / Alt+→**; it wraps round at the ends.
   - Dots underneath show where you are; click one to jump.
-  - Clicking the name still opens the full list, with "Show … commands too".
   - The box keeps a fixed width so the arrows don't move, and the name slides in (no motion if your system asks for reduced motion).
   - Narrow windows show just **‹ cron ›**.
 

@@ -18,7 +18,7 @@ function helpSections(cmd, info) {
       <h1>csCommandCoach help</h1>
       <p>csCommandCoach builds command lines for tools people find tricky, explains every part, and can run them for you. This is the <b>${ed}</b>. Use it to learn how a command works, or just to get a job done safely.</p>
       <ol>
-        <li><b>Pick a command</b> from the list at the top (now: <b>${escH(cmd.name)}</b>, ${escH(cmd.title.toLowerCase())}). Tick <i>Show … commands too</i> in that list to explore the other system's commands (build and learn only).</li>
+        <li><b>Pick a command</b> with the <b>‹ ›</b> arrows at the top (now: <b>${escH(cmd.name)}</b>, ${escH(cmd.title.toLowerCase())}). The light to their left adds the other system's commands: <b>red</b> means this system's only, <b>green</b> means both (the others are build and learn only). Point at anything in the header for a short explanation under Help and About.</li>
         <li><b>Fill in the boxes</b> at the top: folders, files or text the command works on. <i>Browse…</i> picks a folder.</li>
         <li><b>Start from a preset</b>, or tick options yourself. Options are grouped on tabs; the number on a tab is how many of its options are on, and a tab turns red when anything that deletes files is switched on.</li>
         <li><b>Read the command</b> at the bottom and the <i>What this command will do</i> panel. Windows commands also show <i>The PowerShell way</i>.</li>
@@ -52,10 +52,11 @@ function helpSections(cmd, info) {
       <h2>Keyboard shortcuts</h2>
       <table><tr><td><code>F1</code></td><td>Help (opens the reference entry for the option under the pointer)</td></tr>
         <tr><td><code>Alt+←</code> / <code>Alt+→</code></td><td>Previous / next command</td></tr>
+        <tr><td><code>Alt+W</code> (Linux edition) / <code>Alt+L</code> (Windows edition)</td><td>Show or hide the other system's commands (the red/green light)</td></tr>
         <tr><td><code>Ctrl+Shift+C</code></td><td>Copy the command</td></tr>
         <tr><td><code>Alt+1</code> … <code>Alt+${cmd.groups.length}</code></td><td>Switch option tab</td></tr>
         <tr><td><code>←</code> <code>→</code></td><td>Move between tabs when a tab has focus</td></tr>
-        <tr><td><code>Esc</code></td><td>Close a dialog, the command list or the Explain panel</td></tr>
+        <tr><td><code>Esc</code></td><td>Close a dialog or the Explain panel</td></tr>
         <tr><td><code>Enter</code></td><td>In a pattern box, add the pattern (separate several with commas)</td></tr></table>` },
     { id: "licence", title: "Licence & credits", html: `
       <h2>Licence and credits</h2>

@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.2" date="2026-12-06">
+      <description>
+        <p>The command list is replaced by the slider alone, with a red/green light (Alt+W / Alt+L) to add the other system's commands, and a line in the header that explains whatever you point at.</p>
+      </description>
+    </release>
     <release version="0.5.1" date="2026-12-06">
       <description>
         <p>The command picker is now a slider: step through commands with the arrows, Alt+Left/Right or the dots, or click the name for the full list.</p>

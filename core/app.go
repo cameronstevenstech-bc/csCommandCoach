@@ -20,7 +20,7 @@ import (
 
 const (
 	AppName    = "csCommandCoach"
-	AppVersion = "0.5.1"
+	AppVersion = "0.5.2"
 	AppURL     = "https://cstevens.ca"
 )
 

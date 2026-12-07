@@ -115,18 +115,23 @@ const commandText = b => b.tokens.map(t => t.text).join(" ");
 function renderHeader() {
   const ed = EDITIONS[edition()], c = C();
   $("#edition").textContent = ed.name + " · " + ed.sub;
-  $("#cmdPick").innerHTML = `<span class="cp-slide${SLIDE ? " from-" + SLIDE : ""}"><span class="cp-name">${esc(c.name)}</span><span class="cp-dash">—</span><span class="cp-title">${esc(c.title)}</span></span><span class="cp-caret">▾</span>`;
+  $("#cmdPick").innerHTML = `<span class="cp-slide${SLIDE ? " from-" + SLIDE : ""}"><span class="cp-name">${esc(c.name)}</span><span class="cp-dash">—</span><span class="cp-title">${esc(c.title)}</span></span>`;
+  const n = visibleCommands().indexOf(S.cmd) + 1, runs = engineInfo(c.engine).canRun;
+  $("#cmdPick").dataset.hint = `${c.name}: ${c.title.charAt(0).toLowerCase() + c.title.slice(1)}. ${n} of ${visibleCommands().length}${runs ? "" : ", build and learn only here"}. ‹ › or Alt+← / Alt+→ to change.`;
   SLIDE = "";
   const vis = visibleCommands(), many = vis.length > 1;
   $("#cmdPrev").hidden = $("#cmdNext").hidden = !many;
-  $("#cmdDots").innerHTML = many ? vis.map(id => `<button class="${id === S.cmd ? "on" : ""}" data-dot="${id}" tabindex="-1" title="${esc(COMMANDS[id].name)}"></button>`).join("") : "";
+  $("#cmdDots").innerHTML = many ? vis.map(id => `<button class="${id === S.cmd ? "on" : ""}" data-dot="${id}" tabindex="-1" data-hint="Jump to ${esc(COMMANDS[id].name)}: ${esc(COMMANDS[id].title.charAt(0).toLowerCase() + COMMANDS[id].title.slice(1))}."></button>`).join("") : "";
   const other = edition() === "linux" ? "Windows" : "Linux";
-  const items = visibleCommands().map(id => {
-    const x = COMMANDS[id], run = engineInfo(x.engine).canRun;
-    return `<button role="menuitem" class="cm-item${id === S.cmd ? " on" : ""}" data-cmd="${id}"><b>${esc(x.name)}</b><span>${esc(x.title)}</span>${run ? "" : `<i>build only</i>`}</button>`;
-  }).join("");
-  $("#cmdMenu").innerHTML = `<div class="cm-head">${esc(ed.name)}</div>${items}
-    <label class="cm-other"><input type="checkbox" id="showOther" ${S.showOther ? "checked" : ""}> Show ${other} commands too (build and learn only)</label>`;
+  const led = $("#ledOther");
+  led.classList.toggle("on", S.showOther); led.setAttribute("aria-checked", String(S.showOther));
+  $("#ledLabel").textContent = other;
+  led.setAttribute("aria-label", `Show ${other} commands too`);
+  const key = edition() === "linux" ? "Alt+W" : "Alt+L";
+  led.dataset.hint = S.showOther
+    ? `Green: ${other} commands are in the slider too, to build and learn (they can't run here). Click or ${key} to hide them.`
+    : `Red: ${ed.name} commands only. Click or ${key} to add ${other} commands, to build and learn.`;
+  setHint();
   const ei = engineInfo(c.engine);
   let note = "";
   if (!ei.canRun) note = `<b>Build and learn only here.</b> ${esc(ei.whyNotRun || "")}`;
@@ -300,26 +305,36 @@ function stepCommand(d) {
   SLIDE = d > 0 ? "right" : "left";
   switchCommand(vis[(i + d + vis.length) % vis.length]);
 }
+// The hint line under Help/About explains whatever header control is under the pointer (or has focus).
+let HINT_EL = null;
+function setHint(el) {
+  if (el !== undefined) HINT_EL = el;
+  const h = $("#hint"); if (!h) return;
+  h.textContent = HINT_EL && document.body.contains(HINT_EL) && HINT_EL.dataset.hint ? HINT_EL.dataset.hint : "Point at anything up here for a quick explanation.";
+  h.classList.toggle("idle", !HINT_EL);
+}
+function toggleOther() {
+  S.showOther = !S.showOther; save();
+  if (!visibleCommands().includes(S.cmd)) switchCommand(visibleCommands()[0]); else renderHeader();
+}
 function switchCommand(id) {
   if (!COMMANDS[id]) return;
   S.cmd = id; if (!S.per[id]) initPer(id);
-  HOT = null; $("#cmdMenu").hidden = true; renderAll();
+  HOT = null; renderAll();
 }
 
 // ---------------- events ----------------
 function wire() {
-  $("#cmdPick").onclick = e => { e.stopPropagation(); $("#cmdMenu").hidden = !$("#cmdMenu").hidden; };
   $("#cmdPrev").onclick = () => stepCommand(-1);
   $("#cmdNext").onclick = () => stepCommand(1);
   $("#cmdDots").onclick = e => { const b = e.target.closest("[data-dot]"); if (b && b.dataset.dot !== S.cmd) { const v = visibleCommands(); SLIDE = v.indexOf(b.dataset.dot) > v.indexOf(S.cmd) ? "right" : "left"; switchCommand(b.dataset.dot); } };
-  document.addEventListener("click", e => { if (!e.target.closest("#cmdMenu, #cmdPick")) $("#cmdMenu").hidden = true; });
-  $("#cmdMenu").addEventListener("click", e => { const b = e.target.closest("[data-cmd]"); if (b) switchCommand(b.dataset.cmd); });
-  $("#cmdMenu").addEventListener("change", e => {
-    if (e.target.id !== "showOther") return;
-    S.showOther = e.target.checked;
-    if (!visibleCommands().includes(S.cmd)) switchCommand(visibleCommands()[0]); else { renderHeader(); $("#cmdMenu").hidden = false; }
-    save();
-  });
+  $("#ledOther").onclick = toggleOther;
+  const top = $("header.top");
+  top.addEventListener("mouseover", e => { const el = e.target.closest("[data-hint]"); if (el !== HINT_EL) setHint(el); });
+  top.addEventListener("mouseleave", () => setHint(null));
+  top.addEventListener("focusin", e => { const el = e.target.closest("[data-hint]"); if (el) setHint(el); });
+  top.addEventListener("focusout", () => setHint(null));
+  new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", top.offsetHeight + "px")).observe(top);
   $("#compact").onchange = e => { S.compact = e.target.checked; refresh(); };
 
   const FL = $("#fields");
@@ -415,8 +430,9 @@ function wire() {
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); }));
   document.addEventListener("keydown", e => {
     if (e.key === "F1") { e.preventDefault(); openHelp(HOT); }
-    else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else { $(".side").classList.remove("open"); $("#cmdMenu").hidden = true; } }
+    else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else $(".side").classList.remove("open"); }
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
+    else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === (edition() === "linux" ? "KeyW" : "KeyL")) { e.preventDefault(); toggleOther(); setHint($("#ledOther")); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stepCommand(e.key === "ArrowRight" ? 1 : -1); }
     else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = C().groups[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
   });
@@ -429,7 +445,7 @@ function pullCommand(id, field) {
   S.cmd = id;
   const c = C(), ready = c.ready(makeCtx(false)), b = build(false);
   S.cmd = keep;
-  if (!ready) { toast(`Set up ${c.name} first (switch to it in the command list)`); return; }
+  if (!ready) { toast(`Set up ${c.name} first (switch to it with ‹ ›)`); return; }
   const ei = engineInfo(c.engine);
   let text = commandText(b);
   if (ei.path && text.startsWith(c.name.toLowerCase() + " ")) text = ei.path + text.slice(c.name.length);
