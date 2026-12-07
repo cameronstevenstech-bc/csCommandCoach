@@ -51,6 +51,7 @@ function helpSections(cmd, info) {
     { id: "keys", title: "Keyboard shortcuts", html: `
       <h2>Keyboard shortcuts</h2>
       <table><tr><td><code>F1</code></td><td>Help (opens the reference entry for the option under the pointer)</td></tr>
+        <tr><td><code>Alt+←</code> / <code>Alt+→</code></td><td>Previous / next command</td></tr>
         <tr><td><code>Ctrl+Shift+C</code></td><td>Copy the command</td></tr>
         <tr><td><code>Alt+1</code> … <code>Alt+${cmd.groups.length}</code></td><td>Switch option tab</td></tr>
         <tr><td><code>←</code> <code>→</code></td><td>Move between tabs when a tab has focus</td></tr>

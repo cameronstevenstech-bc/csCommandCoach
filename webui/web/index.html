@@ -17,7 +17,10 @@
   <div class="brand" id="brand" title="About csCommandCoach"></div>
   <div class="title"><b>cs</b>CommandCoach<span class="by" id="edition"></span></div>
   <div class="cmdpick-wrap">
-    <button class="cmdpick" id="cmdPick" aria-haspopup="menu" title="Choose a command"></button>
+    <button class="cmdstep" id="cmdPrev" title="Previous command (Alt+←)" aria-label="Previous command">‹</button>
+    <button class="cmdpick" id="cmdPick" aria-haspopup="menu" title="Choose from the list of commands"></button>
+    <button class="cmdstep" id="cmdNext" title="Next command (Alt+→)" aria-label="Next command">›</button>
+    <div class="cmddots" id="cmdDots" aria-hidden="true"></div>
     <div class="cmdmenu" id="cmdMenu" role="menu" hidden></div>
   </div>
   <div class="spacer"></div>

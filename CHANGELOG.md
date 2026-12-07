@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — 6 Dec 2026
+- The command picker is now a slider: **‹ cron — Run a command on a schedule ›**.
+  - Step with the **‹ ›** arrows or **Alt+← / Alt+→**; it wraps round at the ends.
+  - Dots underneath show where you are; click one to jump.
+  - Clicking the name still opens the full list, with "Show … commands too".
+  - The box keeps a fixed width so the arrows don't move, and the name slides in (no motion if your system asks for reduced motion).
+  - Narrow windows show just **‹ cron ›**.
+
 ## 0.5.0 — 6 Dec 2026
 - **New: cron** (Linux).
   - **Schedule builder:** the five time fields and `@` shortcuts, a plain-English description, and the next three run times.

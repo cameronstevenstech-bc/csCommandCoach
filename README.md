@@ -25,6 +25,7 @@ Get the latest files from the **[Releases](../../releases)** page:
 - Point at any option, or any part of the command, to see what it does and how it changes the result. A plain-English panel sums up the whole command and warns about risky combinations and well-known traps.
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
 - Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
+- **‹ ›** at the top step between commands (or **Alt+←** / **Alt+→**); click the name for the full list.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
 

@@ -115,7 +115,11 @@ const commandText = b => b.tokens.map(t => t.text).join(" ");
 function renderHeader() {
   const ed = EDITIONS[edition()], c = C();
   $("#edition").textContent = ed.name + " · " + ed.sub;
-  $("#cmdPick").innerHTML = `<span class="cp-name">${esc(c.name)}</span><span class="cp-title">${esc(c.title)}</span><span class="cp-caret">▾</span>`;
+  $("#cmdPick").innerHTML = `<span class="cp-slide${SLIDE ? " from-" + SLIDE : ""}"><span class="cp-name">${esc(c.name)}</span><span class="cp-dash">—</span><span class="cp-title">${esc(c.title)}</span></span><span class="cp-caret">▾</span>`;
+  SLIDE = "";
+  const vis = visibleCommands(), many = vis.length > 1;
+  $("#cmdPrev").hidden = $("#cmdNext").hidden = !many;
+  $("#cmdDots").innerHTML = many ? vis.map(id => `<button class="${id === S.cmd ? "on" : ""}" data-dot="${id}" tabindex="-1" title="${esc(COMMANDS[id].name)}"></button>`).join("") : "";
   const other = edition() === "linux" ? "Windows" : "Linux";
   const items = visibleCommands().map(id => {
     const x = COMMANDS[id], run = engineInfo(x.engine).canRun;
@@ -289,6 +293,13 @@ function refreshCards() { // keep focus inside text boxes while re-rendering car
   if (key) { const n = document.querySelector(`[data-k="${key}"], [data-add="${key}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
   refresh();
 }
+let SLIDE = "";
+function stepCommand(d) {
+  const vis = visibleCommands(); if (vis.length < 2) return;
+  const i = vis.indexOf(S.cmd);
+  SLIDE = d > 0 ? "right" : "left";
+  switchCommand(vis[(i + d + vis.length) % vis.length]);
+}
 function switchCommand(id) {
   if (!COMMANDS[id]) return;
   S.cmd = id; if (!S.per[id]) initPer(id);
@@ -298,6 +309,9 @@ function switchCommand(id) {
 // ---------------- events ----------------
 function wire() {
   $("#cmdPick").onclick = e => { e.stopPropagation(); $("#cmdMenu").hidden = !$("#cmdMenu").hidden; };
+  $("#cmdPrev").onclick = () => stepCommand(-1);
+  $("#cmdNext").onclick = () => stepCommand(1);
+  $("#cmdDots").onclick = e => { const b = e.target.closest("[data-dot]"); if (b && b.dataset.dot !== S.cmd) { const v = visibleCommands(); SLIDE = v.indexOf(b.dataset.dot) > v.indexOf(S.cmd) ? "right" : "left"; switchCommand(b.dataset.dot); } };
   document.addEventListener("click", e => { if (!e.target.closest("#cmdMenu, #cmdPick")) $("#cmdMenu").hidden = true; });
   $("#cmdMenu").addEventListener("click", e => { const b = e.target.closest("[data-cmd]"); if (b) switchCommand(b.dataset.cmd); });
   $("#cmdMenu").addEventListener("change", e => {
@@ -403,6 +417,7 @@ function wire() {
     if (e.key === "F1") { e.preventDefault(); openHelp(HOT); }
     else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else { $(".side").classList.remove("open"); $("#cmdMenu").hidden = true; } }
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
+    else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stepCommand(e.key === "ArrowRight" ? 1 : -1); }
     else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = C().groups[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
   });
 }
