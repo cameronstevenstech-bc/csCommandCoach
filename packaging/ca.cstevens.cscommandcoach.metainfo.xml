@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.1" date="2026-12-07">
+      <description>
+        <p>The command list is back (click the command name), alongside the slider and the blue light. Native builds with no browser needed, for Linux and Windows.</p>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-06">
       <description>
         <p>Adds ssh &amp; scp (Linux): connect, run a command, copy files, make and install keys, and save shortcuts in ~/.ssh/config. Adds FORFILES (Windows) with the PowerShell way.</p>

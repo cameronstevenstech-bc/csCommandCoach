@@ -88,6 +88,18 @@ case "${1:-window}" in
     go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w" -o ../dist/cscommandcoach-native .
     ls -lh ../dist/cscommandcoach-native
     ;;
+  native-windows)
+    # Wails on Windows uses WebView2 through plain Go (no cgo), so it cross-compiles from Linux.
+    echo "csCommandCoach $VERSION — native (Wails) build for Windows"
+    cd native
+    grep -q wailsapp go.mod || go get github.com/wailsapp/wails/v2@v2.10.2
+    go mod tidy
+    cp ../rsrc_windows_amd64.syso ./rsrc_windows_amd64.syso   # icon + version info
+    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -tags desktop,production \
+      -ldflags "-s -w -H windowsgui" -o ../dist/cscommandcoach-native.exe .
+    rm -f rsrc_windows_amd64.syso
+    ls -lh ../dist/cscommandcoach-native.exe
+    ;;
   test) go vet ./... && go test ./core/ -v ;;
-  *) echo "usage: $0 [window|deb|native|test]"; exit 1 ;;
+  *) echo "usage: $0 [window|deb|native|native-windows|test]"; exit 1 ;;
 esac

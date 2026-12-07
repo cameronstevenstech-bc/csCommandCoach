@@ -29,7 +29,8 @@ let JOB = { polling: false, next: 0, lastStatus: null };
 
 const edition = () => INFO.os === "windows" ? "windows" : "linux";
 const EDITIONS = { linux: { name: "Linux edition", sub: "active man pages" }, windows: { name: "Windows edition", sub: "Command Prompt & PowerShell" } };
-const visibleCommands = () => COMMAND_ORDER.filter(id => COMMANDS[id].os === edition() || S.showOther);
+// this edition's commands first, then (with the blue light on) the other edition's
+const visibleCommands = () => [...COMMAND_ORDER.filter(id => COMMANDS[id].os === edition()), ...(S.showOther ? COMMAND_ORDER.filter(id => COMMANDS[id].os !== edition()) : [])];
 const C = () => COMMANDS[S.cmd];
 const P = () => S.per[S.cmd];
 const O = () => P().o;
@@ -118,14 +119,20 @@ const commandText = b => b.tokens.map(t => t.text).join(" ");
 function renderHeader() {
   const ed = EDITIONS[edition()], c = C();
   $("#edition").textContent = ed.name + " · " + ed.sub;
-  $("#cmdPick").innerHTML = `<span class="cp-slide${SLIDE ? " from-" + SLIDE : ""}"><span class="cp-name">${esc(c.name)}</span><span class="cp-dash">—</span><span class="cp-title">${esc(c.title)}</span></span>`;
+  $("#cmdPick").innerHTML = `<span class="cp-slide${SLIDE ? " from-" + SLIDE : ""}"><span class="cp-name">${esc(c.name)}</span><span class="cp-dash">—</span><span class="cp-title">${esc(c.title)}</span></span><span class="cp-caret">▾</span>`;
   const n = visibleCommands().indexOf(S.cmd) + 1, runs = engineInfo(c.engine).canRun;
-  $("#cmdPick").dataset.hint = `${c.name}: ${c.title.charAt(0).toLowerCase() + c.title.slice(1)}. ${n} of ${visibleCommands().length}${runs ? "" : ", build and learn only here"}. ‹ › or Alt+← / Alt+→ to change.`;
+  $("#cmdPick").dataset.hint = `${c.name}: ${c.title.charAt(0).toLowerCase() + c.title.slice(1)}. ${n} of ${visibleCommands().length}${runs ? "" : ", build and learn only here"}. Click for the list, or ‹ › / Alt+← Alt+→ to step.`;
   SLIDE = "";
   const vis = visibleCommands(), many = vis.length > 1;
   $("#cmdPrev").hidden = $("#cmdNext").hidden = !many;
   $("#cmdDots").innerHTML = many ? vis.map(id => `<button class="${id === S.cmd ? "on" : ""}" data-dot="${id}" tabindex="-1" data-hint="Jump to ${esc(COMMANDS[id].name)}: ${esc(COMMANDS[id].title.charAt(0).toLowerCase() + COMMANDS[id].title.slice(1))}."></button>`).join("") : "";
   const other = edition() === "linux" ? "Windows" : "Linux";
+  const key0 = edition() === "linux" ? "Alt+W" : "Alt+L";
+  const item = id => { const x = COMMANDS[id], run = engineInfo(x.engine).canRun;
+    return `<button role="menuitem" class="cm-item${id === S.cmd ? " on" : ""}" data-cmd="${id}"><b>${esc(x.name)}</b><span>${esc(x.title)}</span>${run ? "" : `<i>build only</i>`}</button>`; };
+  const mine = visibleCommands().filter(id => COMMANDS[id].os === edition()), theirs = visibleCommands().filter(id => COMMANDS[id].os !== edition());
+  $("#cmdMenu").innerHTML = `<div class="cm-head">${esc(ed.name)}</div>${mine.map(item).join("")}${theirs.length ? `<div class="cm-head">${other} edition</div>${theirs.map(item).join("")}` : ""}
+    <div class="cm-note">${S.showOther ? `${other} commands are included (build and learn only). The blue light (or ${key0}) hides them.` : `The blue light beside the slider (or ${key0}) adds ${other} commands.`}</div>`;
   const led = $("#ledOther");
   led.classList.toggle("on", S.showOther); led.setAttribute("aria-checked", String(S.showOther));
   $("#ledLabel").textContent = other;
@@ -329,11 +336,14 @@ function toggleOther() {
 function switchCommand(id) {
   if (!COMMANDS[id]) return;
   S.cmd = id; if (!S.per[id]) initPer(id);
-  HOT = null; renderAll();
+  HOT = null; $("#cmdMenu").hidden = true; renderAll();
 }
 
 // ---------------- events ----------------
 function wire() {
+  $("#cmdPick").onclick = e => { e.stopPropagation(); $("#cmdMenu").hidden = !$("#cmdMenu").hidden; };
+  document.addEventListener("click", e => { if (!e.target.closest("#cmdMenu, #cmdPick")) $("#cmdMenu").hidden = true; });
+  $("#cmdMenu").addEventListener("click", e => { const b = e.target.closest("[data-cmd]"); if (b) { const v = visibleCommands(); SLIDE = v.indexOf(b.dataset.cmd) >= v.indexOf(S.cmd) ? "right" : "left"; switchCommand(b.dataset.cmd); } });
   $("#cmdPrev").onclick = () => stepCommand(-1);
   $("#cmdNext").onclick = () => stepCommand(1);
   $("#cmdDots").onclick = e => { const b = e.target.closest("[data-dot]"); if (b && b.dataset.dot !== S.cmd) { const v = visibleCommands(); SLIDE = v.indexOf(b.dataset.dot) > v.indexOf(S.cmd) ? "right" : "left"; switchCommand(b.dataset.dot); } };
@@ -439,7 +449,7 @@ function wire() {
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); }));
   document.addEventListener("keydown", e => {
     if (e.key === "F1") { e.preventDefault(); openHelp(HOT); }
-    else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else $(".side").classList.remove("open"); }
+    else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else { $(".side").classList.remove("open"); $("#cmdMenu").hidden = true; } }
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === (edition() === "linux" ? "KeyW" : "KeyL")) { e.preventDefault(); toggleOther(); setHint($("#ledOther")); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stepCommand(e.key === "ArrowRight" ? 1 : -1); }

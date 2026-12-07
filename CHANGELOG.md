@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 7 Dec 2026
+- **The command list is back:** click the command name for a drop-down of every command. The **‹ ›** slider, the dots and the **blue light** all stay.
+- With the blue light on, your own system's commands come first and the other system's follow under their own heading, in both the list and the slider.
+- **Native builds on GitHub releases, for Linux and Windows.** They open in their own window and need no browser: WebKitGTK on Linux, WebView2 on Windows. The Windows native build is new (`./build.sh native-windows`, cross-compiled), and both are now checked on every push.
+
 ## 0.6.0 — 6 Dec 2026
 - **New: ssh & scp** (Linux). One command with six tasks: Connect, Run a command there, Copy files (scp), Make a key, Install my key, Make a shortcut.
   - **Writes the right port flag for each tool:** ssh and ssh-copy-id use `-p`, scp uses `-P`. With scp, `-p 2222` makes it look for a local file called 2222 (checked).

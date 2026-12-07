@@ -17,7 +17,8 @@ Get the latest files from the **[Releases](../../releases)** page:
 | `cscommandcoach_VERSION_amd64.deb` | Kubuntu, Ubuntu, Debian, Mint, Pop!_OS (64-bit) |
 | `cscommandcoach-linux-amd64` | any 64-bit Linux, no install needed |
 | `cscommandcoach-windows-amd64.exe` | Windows 10 and 11 (64-bit) |
-| `cscommandcoach-native-linux-amd64` | the native-window build, if it was built for that release |
+| `cscommandcoach-native-linux-amd64` | native window, no browser needed (needs WebKitGTK 4.1, standard on Kubuntu/Ubuntu 24.04+) |
+| `cscommandcoach-native-windows-amd64.exe` | native window on Windows, no browser needed (uses WebView2) |
 | `SHA256SUMS.txt` | checksums to verify the downloads |
 
 - Pick a command from the list at the top, fill in the folders or text it works on, and tick options grouped on tabs.
@@ -25,7 +26,7 @@ Get the latest files from the **[Releases](../../releases)** page:
 - Point at any option, or any part of the command, to see what it does and how it changes the result. A plain-English panel sums up the whole command and warns about risky combinations and well-known traps.
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
 - Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
-- **‹ ›** at the top step between commands (or **Alt+←** / **Alt+→**, or click a dot). The blue light to the right adds the other system's commands: lit is on, dark is off (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
+- Click the command name for the list of commands, or use **‹ ›** to step between them (or **Alt+←** / **Alt+→**, or click a dot). The blue light to the right adds the other system's commands: lit is on, dark is off (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
 - Point at anything in the header and a line under Help and About explains it.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
