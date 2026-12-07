@@ -44,6 +44,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .cmdpick-wrap, .led, .brand { flex-shrink: 0; }
 .title .by { font-size: 12px; color: var(--dim); margin-left: 10px; letter-spacing: .02em; }
 .spacer { flex: 1; }
+.tk.sep { color: var(--dim); }
 /* Header tools with the hint line tucked underneath: the header is tall enough for it, so nothing floats. */
 .toolsbox { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: 0 0 330px; }
 .tools { display: flex; gap: 4px; white-space: nowrap; }
@@ -304,7 +305,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr clamp(300px, 28vw, 380
 @media (prefers-reduced-motion: reduce) { .cmdpick .from-right, .cmdpick .from-left { animation: none; } }
 .cmdpick { display: flex; align-items: baseline; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; box-shadow: inset 0 -2px 0 var(--accent); }
 .cmdpick { width: 380px; overflow: hidden; cursor: default; }
-.cmdpick .cp-name { font: 700 15px var(--mono); color: var(--accent2); }
+.cmdpick .cp-name { font: 700 15px var(--mono); color: var(--accent2); white-space: nowrap; }
 .cmdpick .cp-title { font-size: 13px; color: var(--mute); min-width: 0; flex: 1 1 auto; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- fields ---------- */

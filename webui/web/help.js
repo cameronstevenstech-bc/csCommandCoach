@@ -9,7 +9,11 @@ function helpSections(cmd, info) {
     return `<h3 style="color:${g.color}">${escH(g.name)}</h3><table>${rows}</table>`;
   }).join("");
   const manuals = { rsync: ["https://download.samba.org/pub/rsync/rsync.1", "the rsync manual"], robocopy: ["https://learn.microsoft.com/windows-server/administration/windows-commands/robocopy", "Microsoft's Robocopy reference"],
-    find: ["https://www.gnu.org/software/findutils/manual/html_mono/find.html", "the GNU find manual"], for: ["https://learn.microsoft.com/windows-server/administration/windows-commands/for", "Microsoft's FOR reference"] }[cmd.id];
+    find: ["https://www.gnu.org/software/findutils/manual/html_mono/find.html", "the GNU find manual"], for: ["https://learn.microsoft.com/windows-server/administration/windows-commands/for", "Microsoft's FOR reference"],
+    ssh: ["https://www.openssh.com/manual.html", "the OpenSSH manual pages (ssh, scp, ssh-keygen, ssh_config)"],
+    forfiles: ["https://learn.microsoft.com/windows-server/administration/windows-commands/forfiles", "Microsoft's FORFILES reference"],
+    cron: ["https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html", "crontab(5) on Ubuntu"],
+    icacls: ["https://learn.microsoft.com/windows-server/administration/windows-commands/icacls", "Microsoft's icacls reference"] }[cmd.id];
   const own = (cmd.help ? cmd.help(info) : []).map(s => ({ ...s, sub: true }));
   const ed = info.os === "windows" ? "Windows edition (Command Prompt &amp; PowerShell)" : "Linux edition (active man pages)";
 

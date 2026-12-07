@@ -337,7 +337,7 @@ func (l *lineParser) line(text string, transient bool, p *Progress, j *Job) {
 func DisplayCommand(engine string, args []string) string {
 	parts := []string{engine}
 	for _, a := range args {
-		if engine == "robocopy" {
+		if engine == "robocopy" || engine == "forfiles" {
 			parts = append(parts, cmdQuote(a))
 		} else if engine == "find" && (a == "(" || a == ")" || a == ";") {
 			parts = append(parts, `\`+a) // as typed in a shell: \( \) \;

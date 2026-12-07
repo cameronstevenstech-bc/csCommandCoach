@@ -39,7 +39,8 @@ Each computer gets its own edition, chosen automatically:
 | Copying | **rsync** | **Robocopy** |
 | Searching / loops | **find** | **FOR** |
 | Scheduling / permissions | **cron** (with the systemd-timer way) | **ICACLS** |
-| Coming next | ssh & scp, grep, Processes (ps, pgrep, pkill), dd, rm, tar, ln | FORFILES, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, FINDSTR & FIND, MKLINK, DIR, winget |
+| Remote computers / clean-ups | **ssh & scp** (connect, run, copy, keys, shortcuts) | **FORFILES** |
+| Coming next | grep, git, systemctl & journalctl, sed, Processes (ps, pgrep, pkill), dd, rm, tar, ln | SCHTASKS, FINDSTR & FIND, sfc & DISM, TASKLIST & TASKKILL, DEL & RMDIR, MKLINK, DIR, winget |
 
 The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the blue light beside the slider (it lights up) to explore the other system's commands. They can be built and learned, but not run, on this computer.
 
@@ -88,6 +89,8 @@ webui/web/
   commands/cron.js                  cron, with the systemd timer way
   commands/for.js                   FOR, with the PowerShell way
   commands/icacls.js                ICACLS, with the PowerShell way
+  commands/ssh.js                   ssh, scp, ssh-keygen, ssh-copy-id and ~/.ssh/config shortcuts
+  commands/forfiles.js              FORFILES, with the PowerShell way
   help.js, brand.js, fonts/         F1 help and About, the >cs_ logo, fonts
 winres/              Windows icon and version details
 packaging/           AppStream metadata for software centres (developer name, description, licence)
@@ -106,17 +109,21 @@ packaging/           AppStream metadata for software centres (developer name, de
   - FOR: `echo` goes in front of the DO command
   - cron: **Preview** shows your crontab with the new line, without saving
   - ICACLS: shows the current permissions
+  - ssh & scp: **Test connection** logs in and runs `true`; making a key: shows the existing key's fingerprint; shortcuts: **Preview**
+  - FORFILES: puts `echo` in front of the command, so you see each one
 - Progress and time left are estimates.
 - Exit codes are translated into plain language.
 - Passwords can't be typed in for you. Use SSH keys, or copy the command into a terminal.
 
-## Testing status (0.5.0)
+## Testing status (0.6.0)
 
 | Area | Status |
 |---|---|
 | Linux window build: rsync, find | Tested: real runs, dry runs, delete confirmations, progress, the command list, help, narrow layouts |
 | find traps (`-size` rounding, `-mtime` whole days, `-delete` order) | Checked against GNU findutils 4.9 |
 | cron | Schedules, traps and next runs tested; **Add to my crontab** and **Preview** tested against a real crontab (backup, no edits to existing lines, duplicates skipped); cron's PATH checked on a real cron daemon; every systemd `OnCalendar` checked with `systemd-analyze` |
+| ssh & scp | Every task tested in the interface against a real OpenSSH 9.6 server: test connection (unknown host fails, accept-new works), remote command, scp of a folder with spaces, ssh-keygen (and refusing to overwrite), **Add to my ssh config** (backup, private file, duplicate names refused). The -p/-P trap, BatchMode and the "first value wins" config rule checked on real tools. ssh-copy-id is built only (it needs a password typed in a terminal) |
+| FORFILES | Command building, dry runs and warnings checked in the interface against Microsoft's forfiles reference. **Not yet run on Windows** |
 | ICACLS | Command building checked in the interface against Microsoft's icacls reference. **Not yet run on Windows** |
 | `.deb` | Built, installed, run and removed on Ubuntu; menu entry validated |
 | Robocopy and FOR command building | Checked in the interface. FOR syntax checked against Microsoft's FOR reference |

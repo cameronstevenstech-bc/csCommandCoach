@@ -16,7 +16,7 @@
       explains every option in plain language, and warns about risky combinations and well-known traps.
     </p>
     <ul>
-      <li>rsync, find and cron on Linux; Robocopy, FOR and ICACLS on Windows</li>
+      <li>rsync, find, cron and ssh &amp; scp on Linux; Robocopy, FOR, ICACLS and FORFILES on Windows</li>
       <li>Options grouped on tabs, with a colour-coded command that builds up as you go</li>
       <li>Point at any part of the command to see what it does and how it changes the result</li>
       <li>Dry runs and confirmations before anything is deleted or changed</li>
@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.0" date="2026-12-06">
+      <description>
+        <p>Adds ssh &amp; scp (Linux): connect, run a command, copy files, make and install keys, and save shortcuts in ~/.ssh/config. Adds FORFILES (Windows) with the PowerShell way.</p>
+      </description>
+    </release>
     <release version="0.5.2" date="2026-12-06">
       <description>
         <p>The command list is replaced by the slider alone, with a blue light (Alt+W / Alt+L) to add the other system's commands, and a line in the header that explains whatever you point at.</p>

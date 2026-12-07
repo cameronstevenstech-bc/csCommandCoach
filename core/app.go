@@ -20,7 +20,7 @@ import (
 
 const (
 	AppName    = "csCommandCoach"
-	AppVersion = "0.5.2"
+	AppVersion = "0.6.0"
 	AppURL     = "https://cstevens.ca"
 )
 
@@ -67,7 +67,8 @@ func (a *App) Info() Info {
 	home, _ := os.UserHomeDir()
 	in := Info{App: AppName, Version: AppVersion, URL: AppURL, OS: runtime.GOOS, Shell: a.Shell,
 		Home: home, PathSep: string(os.PathSeparator), CanPick: a.PickerFn != nil || nativePickerAvailable()}
-	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls()}
+	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls(),
+		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles()}
 	in.Default = "rsync"
 	if runtime.GOOS == "windows" {
 		in.Default = "robocopy"
@@ -303,6 +304,19 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findCrontab()
 	case "icacls":
 		eng = findIcacls()
+	case "ssh":
+		eng = findSSH()
+	case "scp":
+		eng = findSCP()
+	case "ssh-keygen":
+		eng = findSSHKeygen()
+		if err := checkKeygenTarget(req.Args); err != nil {
+			return StartResult{}, err
+		}
+	case "sshconfig":
+		eng = findSSHConfig()
+	case "forfiles":
+		eng = findForfiles()
 	default:
 		return StartResult{}, errors.New("unknown engine " + req.Engine)
 	}
@@ -315,7 +329,7 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 	if req.Dir != "" && !isDir(req.Dir) {
 		return StartResult{}, errors.New("the 'run in' folder doesn't exist: " + req.Dir)
 	}
-	if (req.Engine == "cmd" || req.Engine == "crontab") && strings.TrimSpace(req.Line) == "" {
+	if (req.Engine == "cmd" || req.Engine == "crontab" || req.Engine == "sshconfig") && strings.TrimSpace(req.Line) == "" {
 		return StartResult{}, errors.New("there's no command to run")
 	}
 	j, err := startJob(eng, req)

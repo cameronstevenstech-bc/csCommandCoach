@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.0 — 6 Dec 2026
+- **New: ssh & scp** (Linux). One command with six tasks: Connect, Run a command there, Copy files (scp), Make a key, Install my key, Make a shortcut.
+  - **Writes the right port flag for each tool:** ssh and ssh-copy-id use `-p`, scp uses `-P`. With scp, `-p 2222` makes it look for a local file called 2222 (checked).
+  - **Test connection** logs in and runs `true`, without changing anything.
+  - **Runs here without hanging:** csCommandCoach adds `BatchMode=yes` and a 15-second timeout, and says so. Interactive logins and ssh-copy-id (which needs your password once) are built here and run in a terminal.
+  - **Trust a computer the first time** (`StrictHostKeyChecking=accept-new`): accepts a new host key, but still refuses a changed one.
+  - **Make a key:** ssh-keygen ed25519 by default. It never overwrites an existing key, and explains passphrase or no passphrase.
+  - **Make a shortcut:** adds a `Host` entry to `~/.ssh/config`. It backs up the file first, never edits existing entries, refuses a name already in use, and keeps the file private. It also explains the "first value wins" rule (checked).
+  - **The rsync way** for copies.
+  - **Help pages:** keys, fingerprints and the "host identification has changed" warning (with `ssh-keygen -R`), common traps, and scp vs rsync vs sftp.
+  - Tested against a real OpenSSH 9.6 server.
+- **New: FORFILES** (Windows).
+  - **Choices:** folder, pattern, sub-folders; age as older than N days, or since or before a date.
+  - **Actions:** list, list with details, delete files (folders skipped), remove empty folders, move, or your own command with insertable `@variables`.
+  - **List what it would touch** puts `echo` in front of every command.
+  - **Warnings:**
+    - `/D +7` with days finds nothing; it doesn't mean "last 7 days".
+    - Dates must be in this PC's regional format.
+    - `*.*` only matches names with a dot.
+    - UNC paths aren't accepted.
+    - @path and friends already come quoted.
+  - **The PowerShell way:** Get-ChildItem / Where-Object / Remove-Item -WhatIf.
+- Commands can now show tabs, options and fields only when they're relevant (used by ssh's tasks), and use a different program per task.
+- Manual links added for cron, ICACLS, ssh and FORFILES.
+
 ## 0.5.2 — 6 Dec 2026
 - The command drop-down list is gone; the slider is the only way to change command.
 - A blue light to the right of the slider adds the other system's commands: dark is this system's only, lit is both. **Alt+W** toggles it in the Linux edition, **Alt+L** in the Windows edition. The choice is remembered.

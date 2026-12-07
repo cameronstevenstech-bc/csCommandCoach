@@ -52,7 +52,10 @@ function isOn(d, v) {
   if (d.type === "list") return Array.isArray(v) && v.length > 0;
   return v !== undefined && v !== null && String(v).trim() !== "";
 }
-const applies = d => !d.when || d.when(O());
+const applies = d => !d.when || d.when(O(), F());
+// Commands can hide whole tabs (groups) or option cards until they're relevant, e.g. per ssh task.
+const groupsNow = () => { const v = C().groups.filter(g => !g.when || g.when(O(), F())); return v.length ? v : C().groups; };
+const shown = d => !d.show || d.show(O(), F());
 // options switched on by other options, e.g. rsync -a switches on -r -l -p -t -g -o -D
 function implied() {
   const imp = {};
@@ -66,7 +69,7 @@ function implied() {
 // ---------------- building the command ----------------
 function makeCtx(dry) {
   const c = C(), o = O(), f = F(), imp = implied(), q = c.quote || (s => s);
-  const ctx = { cmd: c, o, f, imp, dry, info: INFO, toks: [], args: [], line: null, dir: "" };
+  const ctx = { cmd: c, o, f, imp, dry, info: INFO, toks: [], args: [], line: null, dir: "", engine: null };
   ctx.on = id => { const d = c.idx[id]; return !!d && applies(d) && (isOn(d, o[id]) || !!imp[id]); };
   ctx.a = (raw, cls, id, extra) => { ctx.args.push(raw); ctx.toks.push({ text: q(raw), cls: cls + (extra ? " " + extra : ""), id }); };
   ctx.t = (text, cls, id) => ctx.toks.push({ text, cls, id });
@@ -80,7 +83,7 @@ function makeCtx(dry) {
     for (const id of order) {
       const d = c.idx[id]; let v = o[id];
       if (autoAdd.has(id)) v = true;
-      if (!applies(d) || !isOn(d, v) || imp[id] || d.type === "insert") continue;
+      if (!applies(d) || !shown(d) || !isOn(d, v) || imp[id] || d.type === "insert") continue;
       const cls = c.groupIdx[d.g].slot;
       if (d.type === "flag") ctx.a(d.flag, cls, id);
       else if (d.type === "choice") ctx.a(v, cls, id);
@@ -94,7 +97,7 @@ function makeCtx(dry) {
 
 function build(dry) {
   const c = C(), ctx = makeCtx(dry);
-  if (c.mode !== "line") ctx.t(c.name.toLowerCase(), "prog", "@prog");
+  if (val(c.mode, ctx) !== "line") ctx.t(c.prog ? c.prog(ctx) : c.name.toLowerCase(), "prog", "@prog");
   c.build.call(c, ctx);
   let toks = ctx.toks, args = ctx.args;
   // rsync lets you join single-letter options, e.g. -a -v -h -> -avh
@@ -107,7 +110,7 @@ function build(dry) {
       args = [merged.text, ...args.filter(a => !/^-[A-Za-z]$/.test(a))];
     }
   }
-  return { tokens: toks, args, line: ctx.line, dir: ctx.dir, ctx };
+  return { tokens: toks, args, line: ctx.line, dir: ctx.dir, ctx, engine: ctx.engine || c.engine, copy: ctx.copy || null };
 }
 const commandText = b => b.tokens.map(t => t.text).join(" ");
 
@@ -146,12 +149,12 @@ function renderFields() {
   const c = C(), f = F(), fc = fieldCtx();
   const html = c.fields.map(fd => {
     const lab = val(fd.label, fc), dot = fd.dot ? `<span class="dot ${fd.dot}"></span>` : "";
-    if (fd.kind === "check") return `<label class="wrap-opt"><input type="checkbox" data-field="${fd.id}" ${f[fd.id] ? "checked" : ""}> <span data-flabel="${fd.id}">${lab}</span></label>`;
-    if (fd.kind === "seg") return `<div class="path-row"><label>${esc(lab)}</label><div class="seg">${fd.choices.map(([v, t]) => `<button data-seg="${fd.id}" data-v="${v}" aria-pressed="${(f[fd.id] || fd.choices[0][0]) === v}">${esc(t)}</button>`).join("")}</div></div>`;
+    if (fd.kind === "check") return `<label class="wrap-opt" data-frow="${fd.id}"><input type="checkbox" data-field="${fd.id}" ${f[fd.id] ? "checked" : ""}> <span data-flabel="${fd.id}">${lab}</span></label>`;
+    if (fd.kind === "seg") return `<div class="path-row" data-frow="${fd.id}"><label>${esc(lab)}</label><div class="seg">${fd.choices.map(([v, t]) => `<button data-seg="${fd.id}" data-v="${v}" aria-pressed="${(f[fd.id] || fd.choices[0][0]) === v}">${esc(t)}</button>`).join("")}</div></div>`;
     const input = `<input data-field="${fd.id}" spellcheck="false" autocomplete="off" value="${esc(f[fd.id] || "")}" placeholder="${esc(val(fd.ph, fc) || "")}" ${fd.width ? `style="width:${fd.width}"` : ""} ${fd.dot ? `class="in-${fd.dot}"` : ""}>`;
     const pulls = (fd.pull || []).filter(id => COMMANDS[id] && COMMANDS[id].os === c.os).map(id =>
       `<button class="pull" data-pull="${id}" data-into="${fd.id}" title="Use the ${esc(COMMANDS[id].name)} command you built">Use my ${esc(COMMANDS[id].name)} command</button>`).join("");
-    return `<div class="path-row"><label>${dot}<span data-flabel="${fd.id}">${esc(lab)}</span></label><div class="path-input">${input}${fd.kind === "path" ? `<button data-browse="${fd.id}">Browse…</button>` : ""}</div>${pulls ? `<div class="pulls">${pulls}</div>` : ""}</div>`;
+    return `<div class="path-row" data-frow="${fd.id}"><label>${dot}<span data-flabel="${fd.id}">${esc(lab)}</span></label><div class="path-input">${input}${fd.kind === "path" ? `<button data-browse="${fd.id}">Browse…</button>` : ""}</div>${pulls ? `<div class="pulls">${pulls}</div>` : ""}</div>`;
   });
   // fields marked inline share one row
   let out = "", row = [];
@@ -172,6 +175,8 @@ function updateFields() {
     const inp = document.querySelector(`input[data-field="${fd.id}"]`);
     if (inp && fd.disabled) inp.disabled = !!fd.disabled(fc);
     if (inp && typeof fd.ph === "function") inp.placeholder = fd.ph(fc) || "";
+    const row = document.querySelector(`[data-frow="${fd.id}"]`);
+    if (row) row.hidden = !!(fd.show && !fd.show(fc));
   }
 }
 
@@ -187,7 +192,7 @@ function optCard(d) {
   let ctrl = "", extra = "";
   const dis = !ok || imp ? "disabled" : "";
   if (d.type === "insert") {
-    ctrl = `<button class="ins" data-ins="${d.id}" title="Add to the DO command">Insert</button>`;
+    ctrl = `<button class="ins" data-ins="${d.id}" data-hint="Add it to the command">Insert</button>`;
   } else if (d.type === "flag") ctrl = `<input type="checkbox" ${on ? "checked" : ""} ${dis} data-k="${d.id}">`;
   else if (d.type === "choice") {
     const cur = imp ? imp.v : (v || "");
@@ -205,11 +210,11 @@ function optCard(d) {
     <div class="row">${ctrl}<span class="flag">${esc(d.flag)}</span><span class="name">${esc(d.label)}</span>${risk}</div>${extra}${note}</div>`;
 }
 
-const curTab = () => (C().groupIdx[P().tab] ? P().tab : C().groups[0].id);
+const curTab = () => { const v = groupsNow(); return v.some(g => g.id === P().tab) ? P().tab : v[0].id; };
 function renderTabs() {
   const o = O(), imp = implied(), cur = curTab();
-  $("#tabs").innerHTML = C().groups.map((g, i) => {
-    const items = C().options.filter(d => d.g === g.id && applies(d));
+  $("#tabs").innerHTML = groupsNow().map((g, i) => {
+    const items = C().options.filter(d => d.g === g.id && applies(d) && shown(d));
     const n = items.filter(d => isOn(d, o[d.id]) || imp[d.id]).length;
     const danger = items.some(d => d.risk === "danger" && (isOn(d, o[d.id]) || imp[d.id])) || (C().danger && g.slot === "delete" && C().danger(makeCtx(false)).length);
     return `<button role="tab" class="tab${danger ? " danger" : ""}" data-tab="${g.id}" aria-selected="${g.id === cur}" tabindex="${g.id === cur ? 0 : -1}"
@@ -218,7 +223,7 @@ function renderTabs() {
 }
 function renderGroups() {
   const g = C().groupIdx[curTab()];
-  $("#groups").innerHTML = `<section class="group" role="tabpanel" style="--gc:${g.color}"><div class="opts">${C().options.filter(o => o.g === g.id).map(optCard).join("")}</div></section>`;
+  $("#groups").innerHTML = `<section class="group" role="tabpanel" style="--gc:${g.color}"><div class="opts">${C().options.filter(o => o.g === g.id && shown(o)).map(optCard).join("")}</div></section>`;
   renderTabs();
 }
 function showTab(g, focusTab) {
@@ -229,7 +234,7 @@ function showTab(g, focusTab) {
 
 function renderLegend() {
   const c = C();
-  const items = [["prog", "program", "var(--c-prog)"], ...(c.legend || []), ...c.groups.map(g => [g.slot, g.name.toLowerCase(), g.color])];
+  const items = [["prog", "program", "var(--c-prog)"], ...(c.legend || []), ...groupsNow().map(g => [g.slot, g.name.toLowerCase(), g.color])];
   $("#legend").innerHTML = items.map(([, n, col]) => `<span><i style="background:${col}"></i>${esc(n)}</span>`).join("");
 }
 
@@ -239,11 +244,15 @@ function renderCommand() {
     if (t.parts) return `<span class="tk">-` + t.parts.map(p => `<span class="tk ${p.cls}" data-id="${p.id}">${esc(p.text[1])}</span>`).join("") + `</span>`;
     return `<span class="tk ${t.cls}" data-id="${esc(t.id || "")}">${esc(t.text)}</span>`;
   }).join(" ");
-  const c = C(), ei = engineInfo(c.engine), ctx = makeCtx(false), ready = c.ready(ctx);
+  const c = C(), ei = engineInfo(b.engine), ctx = makeCtx(false), ready = c.ready(ctx);
   const running = !!(JOB.lastStatus && JOB.lastStatus.running);
-  $("#btnRun").disabled = $("#btnDry").disabled = !ei.canRun || !ready || running;
-  $("#btnRun").textContent = c.runLabel || "Run"; $("#btnDry").textContent = c.dryLabel || "Dry run";
-  $("#runNote").textContent = !ei.canRun ? "Build and learn only on this computer: copy the command to use it elsewhere." : !ready ? c.needsText : "";
+  $("#btnRun").disabled = !ei.canRun || !ready || running;
+  // a command can allow its dry run (e.g. "Test connection") even when the real run isn't possible here
+  const dryOk = c.dryReady ? c.dryReady(ctx) : ready;
+  $("#btnDry").disabled = !engineInfo(build(true).engine).canRun || !dryOk || running;
+  $("#btnRun").textContent = val(c.runLabel, ctx) || "Run"; $("#btnDry").textContent = val(c.dryLabel, ctx) || "Dry run";
+  $("#btnDry").hidden = c.noDry ? !!val(c.noDry, ctx) : false;
+  $("#runNote").textContent = !ei.canRun ? "Build and learn only on this computer: copy the command to use it elsewhere." : !ready ? val(c.needsText, ctx) : "";
 }
 
 function renderSummary() {
@@ -294,7 +303,7 @@ function renderAll() { renderHeader(); renderFields(); renderPresets(); renderLe
 function refresh() { updateFields(); renderCommand(); renderSummary(); renderTabs(); if (HOT) hot(HOT); save(); }
 function refreshCards() { // keep focus inside text boxes while re-rendering cards
   const a = document.activeElement, key = a && (a.dataset.k || a.dataset.add), pos = a && a.selectionStart;
-  renderGroups();
+  renderGroups(); renderLegend();
   if (key) { const n = document.querySelector(`[data-k="${key}"], [data-add="${key}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
   refresh();
 }
@@ -342,7 +351,7 @@ function wire() {
   FL.addEventListener("change", e => { const k = e.target.dataset.field; if (k && e.target.type === "checkbox") { F()[k] = e.target.checked; refresh(); } });
   FL.addEventListener("click", e => {
     const s = e.target.closest("[data-seg]");
-    if (s) { F()[s.dataset.seg] = s.dataset.v; FL.querySelectorAll(`[data-seg="${s.dataset.seg}"]`).forEach(b => b.setAttribute("aria-pressed", b === s)); refresh(); return; }
+    if (s) { F()[s.dataset.seg] = s.dataset.v; FL.querySelectorAll(`[data-seg="${s.dataset.seg}"]`).forEach(b => b.setAttribute("aria-pressed", b === s)); refreshCards(); return; }
     const pl = e.target.closest("[data-pull]");
     if (pl) { pullCommand(pl.dataset.pull, pl.dataset.into); return; }
     const b = e.target.closest("[data-browse]");
@@ -371,7 +380,7 @@ function wire() {
     const rm = e.target.closest("[data-rm]");
     if (rm) { O()[rm.dataset.rm].splice(+rm.dataset.i, 1); refreshCards(); return; }
     const ins = e.target.closest("[data-ins]");
-    if (ins) { insertIntoDo(C().idx[ins.dataset.ins].ins); return; }
+    if (ins) { const d = C().idx[ins.dataset.ins]; if (d.insText) insertText(d.into, d.insText); else insertIntoDo(d.ins); return; }
     const c = e.target.closest(".opt");
     if (!c || c.classList.contains("na") || e.target.closest("input,select,button")) return;
     const box = c.querySelector('input[type=checkbox]:not(:disabled)');
@@ -412,7 +421,7 @@ function wire() {
   const T = $("#tabs");
   T.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
   T.addEventListener("keydown", e => {
-    const keys = C().groups.map(g => g.id), i = keys.indexOf(curTab());
+    const keys = groupsNow().map(g => g.id), i = keys.indexOf(curTab());
     const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault(); showTab(keys[(to + keys.length) % keys.length], true);
@@ -434,7 +443,7 @@ function wire() {
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === (edition() === "linux" ? "KeyW" : "KeyL")) { e.preventDefault(); toggleOther(); setHint($("#ledOther")); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stepCommand(e.key === "ArrowRight" ? 1 : -1); }
-    else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = C().groups[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
+    else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = groupsNow()[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
   });
 }
 
@@ -454,6 +463,15 @@ function pullCommand(id, field) {
   refresh(); toast(`Using your ${c.name} command`);
 }
 
+// Inserts literal text (e.g. FORFILES's @path) at the cursor in a field.
+function insertText(field, text) {
+  const inp = document.querySelector(`input[data-field="${field}"]`); if (!inp) { toast("Choose 'Run my own command' first"); return; }
+  const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+  const pad = a > 0 && !/\s$/.test(inp.value.slice(0, a)) ? " " : "";
+  inp.value = inp.value.slice(0, a) + pad + text + inp.value.slice(b);
+  F()[field] = inp.value; inp.focus(); inp.setSelectionRange(a + pad.length + text.length, a + pad.length + text.length);
+  refresh(); toast("Inserted " + text);
+}
 function insertIntoDo(mod) {
   const inp = document.querySelector('input[data-field="do"]'); if (!inp) return;
   const v = (F().var || "I").trim().slice(0, 1) || "I", text = "%~" + mod + v;
@@ -476,7 +494,8 @@ async function copyText(t) {
 }
 async function copyCommand() {
   const ready = C().ready(makeCtx(false));
-  await copyText(commandText(build(false)));
+  const b = build(false);
+  await copyText(b.copy || commandText(b));
   toast(ready ? "Command copied" : "Copied — note some fields are still empty");
 }
 
@@ -526,13 +545,13 @@ async function run(dry) {
     if (!ok) return;
   }
   try {
-    const r = await api("Start", { engine: c.engine, args: b.line === null ? b.args : [], line: b.line || "", dir: b.dir || "", dry: !!dry });
+    const r = await api("Start", { engine: b.engine, args: b.line === null ? b.args : [], line: b.line || "", dir: b.dir || "", dry: !!dry });
     openTerm(r, dry);
   } catch (err) { toast(err.message || String(err)); }
 }
 function confirmDanger(list, b) {
   return new Promise(res => {
-    $("#confirmBody").innerHTML = `<h2>${esc(C().confirmTitle || "This command changes or deletes files")}</h2>
+    $("#confirmBody").innerHTML = `<h2>${esc(val(C().confirmTitle, makeCtx(false)) || "This command changes or deletes files")}</h2>
       <ul>${list.map(([f, eff]) => `<li><code>${esc(f)}</code>: ${esc(eff)}</li>`).join("")}</ul>
       <p style="font:13px var(--mono);background:#0A141B;padding:8px 10px;border-radius:8px;word-break:break-all">${esc(commandText(b))}</p>
       <p>A dry run shows exactly what would be affected without changing anything.</p>

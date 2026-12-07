@@ -99,11 +99,14 @@ func startJob(eng EngineInfo, req RunRequest) (*Job, error) {
 	case "robocopy":
 		run, j.added = robocopyRunArgs(run)
 		j.parser = &robocopyParser{}
+	case "ssh", "scp":
+		run, j.added = sshRunArgs(run)
+		j.parser = &lineParser{}
 	default:
 		j.parser = &lineParser{}
 	}
 	j.args = run
-	if eng.ID == "cmd" || eng.ID == "crontab" {
+	if eng.ID == "cmd" || eng.ID == "crontab" || eng.ID == "sshconfig" {
 		j.line = req.Line
 		j.display = req.Line
 	} else {
@@ -141,19 +144,27 @@ func (j *Job) run() {
 	if j.engine.ID == "robocopy" {
 		j.robocopyPrescan()
 	}
-	if j.engine.ID == "crontab" {
+	if j.engine.ID == "crontab" || j.engine.ID == "sshconfig" {
 		j.mu.Lock()
 		j.prog.Phase = "running"
 		j.mu.Unlock()
-		code, err := j.runCrontabAdd(j.dry)
+		var code int
+		var err error
+		what := "Your crontab"
+		if j.engine.ID == "crontab" {
+			code, err = j.runCrontabAdd(j.dry)
+		} else {
+			code, err = j.runSSHConfigAdd(j.dry)
+			what = "Your ssh config"
+		}
 		if err != nil {
 			j.info("%v", err)
 		}
 		j.mu.Lock()
 		ex := Exit{Code: code, OK: code == 0}
-		ex.Meaning = map[bool]string{true: "Done.", false: "Your crontab was not changed."}[code == 0]
+		ex.Meaning = map[bool]string{true: "Done.", false: what + " was not changed."}[code == 0]
 		if err != nil {
-			ex.Meaning = "Your crontab was not changed: " + err.Error()
+			ex.Meaning = what + " was not changed: " + err.Error()
 		}
 		j.exit = &ex
 		j.prog.Phase = "done"
@@ -333,6 +344,32 @@ func explainExit(engine string, code int) Exit {
 			return Exit{Code: 0, OK: true, Meaning: "Finished. icacls lists how many files it processed and how many failed just above."}
 		}
 		return Exit{Code: code, Meaning: "icacls couldn't process some files (often 'Access is denied'; run as administrator for system folders). Scroll up for the messages."}
+	case "ssh":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Finished: connected, logged in, and the remote command succeeded."}
+		}
+		if code == 255 {
+			return Exit{Code: code, Meaning: "ssh itself failed: it couldn't connect, log in, or trust the computer's host key. The message just above says which. 'Permission denied' usually means your key isn't installed there yet (ssh-copy-id); 'Host key verification failed' means you haven't connected before (or its key changed)."}
+		}
+		return Exit{Code: code, Meaning: "Connected and logged in; the remote command itself finished with this code."}
+	case "scp":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Copied."}
+		}
+		if code == 255 {
+			return Exit{Code: code, Meaning: "scp couldn't connect or log in. The message just above says why (often 'Permission denied': your key isn't installed there yet)."}
+		}
+		return Exit{Code: code, Meaning: "Some files weren't copied. Look just above for 'No such file or directory' (a wrong path) or 'not a regular file' (a folder copied without -r)."}
+	case "ssh-keygen":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Done."}
+		}
+		return Exit{Code: code, Meaning: "ssh-keygen reported a problem; the message above says what. For a fingerprint check, 'No such file' just means that key doesn't exist yet."}
+	case "forfiles":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Finished."}
+		}
+		return Exit{Code: code, Meaning: "FORFILES finished with an error code. If it printed 'No files found', nothing matched the folder, pattern and age; otherwise scroll up for its message."}
 	case "cmd":
 		if code == 0 {
 			return Exit{Code: 0, OK: true, Meaning: "Finished."}
