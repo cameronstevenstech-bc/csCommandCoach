@@ -158,6 +158,7 @@ function renderFields() {
     const lab = val(fd.label, fc), dot = fd.dot ? `<span class="dot ${fd.dot}"></span>` : "";
     if (fd.kind === "check") return `<label class="wrap-opt" data-frow="${fd.id}"><input type="checkbox" data-field="${fd.id}" ${f[fd.id] ? "checked" : ""}> <span data-flabel="${fd.id}">${lab}</span></label>`;
     if (fd.kind === "seg") return `<div class="path-row" data-frow="${fd.id}"><label>${esc(lab)}</label><div class="seg">${fd.choices.map(([v, t]) => `<button data-seg="${fd.id}" data-v="${v}" aria-pressed="${(f[fd.id] || fd.choices[0][0]) === v}">${esc(t)}</button>`).join("")}</div></div>`;
+    if (fd.kind === "lines") return `<div class="path-row" data-frow="${fd.id}"><label>${dot}<span data-flabel="${fd.id}">${lab}</span></label><textarea data-field="${fd.id}" class="lines" rows="${fd.rows || 4}" spellcheck="false" placeholder="${esc(val(fd.ph, fc) || "")}">${esc(f[fd.id] || "")}</textarea></div>`;
     const input = `<input data-field="${fd.id}" spellcheck="false" autocomplete="off" value="${esc(f[fd.id] || "")}" placeholder="${esc(val(fd.ph, fc) || "")}" ${fd.width ? `style="width:${fd.width}"` : ""} ${fd.dot ? `class="in-${fd.dot}"` : ""}>`;
     const pulls = (fd.pull || []).filter(id => COMMANDS[id] && COMMANDS[id].os === c.os).map(id =>
       `<button class="pull" data-pull="${id}" data-into="${fd.id}" title="Use the ${esc(COMMANDS[id].name)} command you built">Use my ${esc(COMMANDS[id].name)} command</button>`).join("");
@@ -179,7 +180,7 @@ function updateFields() {
   for (const fd of C().fields) {
     const lab = document.querySelector(`[data-flabel="${fd.id}"]`);
     if (lab && typeof fd.label === "function") lab[fd.kind === "check" ? "innerHTML" : "textContent"] = fd.label(fc);
-    const inp = document.querySelector(`input[data-field="${fd.id}"]`);
+    const inp = document.querySelector(`input[data-field="${fd.id}"], textarea[data-field="${fd.id}"]`);
     if (inp && fd.disabled) inp.disabled = !!fd.disabled(fc);
     if (inp && typeof fd.ph === "function") inp.placeholder = fd.ph(fc) || "";
     const row = document.querySelector(`[data-frow="${fd.id}"]`);
@@ -214,7 +215,7 @@ function optCard(d) {
   const risk = d.risk === "danger" ? `<span class="risk danger">deletes</span>` : d.risk === "caution" ? `<span class="risk caution">care</span>` : "";
   const note = !ok ? `<div class="imp">${esc(d.whenText || "Not used with the current settings")}</div>` : imp ? `<div class="imp">Included by ${esc(imp.by)}</div>` : (d.def ? `<div class="imp">Default if not set: ${esc(d.def)}</div>` : "");
   return `<div class="opt${on ? " on" : ""}${imp ? " implied" : ""}${ok ? "" : " na"}" data-id="${d.id}" style="--gc:${gc}">
-    <div class="row">${ctrl}<span class="flag">${esc(d.flag)}</span><span class="name">${esc(d.label)}</span>${risk}</div>${extra}${note}</div>`;
+    <div class="row">${ctrl}<span class="flag">${esc(val(d.flag, O()) ?? "")}</span><span class="name">${esc(d.label)}</span>${risk}</div>${extra}${note}</div>`;
 }
 
 const curTab = () => { const v = groupsNow(); return v.some(g => g.id === P().tab) ? P().tab : v[0].id; };
@@ -286,7 +287,7 @@ function renderExplain(id) {
       what: p.desc, effect: "Replaces your current options with: " + [...flags, ...fl].join("; ") + ". You can change anything afterwards." };
   } else if (c.idx[id]) {
     const d = c.idx[id];
-    x = { flag: d.flag, label: d.label, what: d.what, effect: d.effect, risk: d.risk, color: c.groupIdx[d.g].color };
+    x = { flag: val(d.flag, O()) ?? "", label: d.label, what: d.what, effect: d.effect, risk: d.risk, color: c.groupIdx[d.g].color };
     if (d.type === "choice") { const ch = d.choices.find(ch => ch.v === (O()[id] || "")); if (ch) x.effect += " Current choice: " + ch.what; }
   } else {
     const e = c.explain ? c.explain.call(c, id, makeCtx(false)) : null;
@@ -390,7 +391,9 @@ function wire() {
     const rm = e.target.closest("[data-rm]");
     if (rm) { O()[rm.dataset.rm].splice(+rm.dataset.i, 1); refreshCards(); return; }
     const ins = e.target.closest("[data-ins]");
-    if (ins) { const d = C().idx[ins.dataset.ins]; if (d.insText) insertText(d.into, d.insText); else insertIntoDo(d.ins); return; }
+    if (ins) { const d = C().idx[ins.dataset.ins];
+      if (d.insText) { const t = typeof d.insText === "function" ? d.insText(O(), F()) : d.insText; if (t == null) toast(d.noText || "Not available here"); else insertText(d.into, t, d.noPad); }
+      else insertIntoDo(d.ins); return; }
     const c = e.target.closest(".opt");
     if (!c || c.classList.contains("na") || e.target.closest("input,select,button")) return;
     const box = c.querySelector('input[type=checkbox]:not(:disabled)');
@@ -474,10 +477,10 @@ function pullCommand(id, field) {
 }
 
 // Inserts literal text (e.g. FORFILES's @path) at the cursor in a field.
-function insertText(field, text) {
+function insertText(field, text, noPad) {
   const inp = document.querySelector(`input[data-field="${field}"]`); if (!inp) { toast("Choose 'Run my own command' first"); return; }
   const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
-  const pad = a > 0 && !/\s$/.test(inp.value.slice(0, a)) ? " " : "";
+  const pad = !noPad && a > 0 && !/\s$/.test(inp.value.slice(0, a)) ? " " : "";
   inp.value = inp.value.slice(0, a) + pad + text + inp.value.slice(b);
   F()[field] = inp.value; inp.focus(); inp.setSelectionRange(a + pad.length + text.length, a + pad.length + text.length);
   refresh(); toast("Inserted " + text);

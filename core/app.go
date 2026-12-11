@@ -20,7 +20,7 @@ import (
 
 const (
 	AppName    = "csCommandCoach"
-	AppVersion = "0.6.1"
+	AppVersion = "0.7.0"
 	AppURL     = "https://cstevens.ca"
 )
 
@@ -68,7 +68,7 @@ func (a *App) Info() Info {
 	in := Info{App: AppName, Version: AppVersion, URL: AppURL, OS: runtime.GOOS, Shell: a.Shell,
 		Home: home, PathSep: string(os.PathSeparator), CanPick: a.PickerFn != nil || nativePickerAvailable()}
 	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls(),
-		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles()}
+		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles(), findGrep()}
 	in.Default = "rsync"
 	if runtime.GOOS == "windows" {
 		in.Default = "robocopy"
@@ -317,6 +317,8 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findSSHConfig()
 	case "forfiles":
 		eng = findForfiles()
+	case "grep":
+		eng = findGrep()
 	default:
 		return StartResult{}, errors.New("unknown engine " + req.Engine)
 	}

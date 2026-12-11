@@ -16,7 +16,7 @@
       explains every option in plain language, and warns about risky combinations and well-known traps.
     </p>
     <ul>
-      <li>rsync, find, cron and ssh &amp; scp on Linux; Robocopy, FOR, ICACLS and FORFILES on Windows</li>
+      <li>rsync, find, cron, ssh &amp; scp and grep on Linux; Robocopy, FOR, ICACLS, FORFILES and FINDSTR &amp; FIND on Windows</li>
       <li>Options grouped on tabs, with a colour-coded command that builds up as you go</li>
       <li>Point at any part of the command to see what it does and how it changes the result</li>
       <li>Dry runs and confirmations before anything is deleted or changed</li>
@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-11">
+      <description>
+        <p>Adds grep (Linux) and FINDSTR &amp; FIND (Windows), with a pattern helper and a live test on sample lines.</p>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-12-07">
       <description>
         <p>The command list is back (click the command name), alongside the slider and the blue light. Native builds with no browser needed, for Linux and Windows.</p>

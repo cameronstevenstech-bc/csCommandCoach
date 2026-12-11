@@ -41,7 +41,8 @@ Each computer gets its own edition, chosen automatically:
 | Searching / loops | **find** | **FOR** |
 | Scheduling / permissions | **cron** (with the systemd-timer way) | **ICACLS** |
 | Remote computers / clean-ups | **ssh & scp** (connect, run, copy, keys, shortcuts) | **FORFILES** |
-| Coming next | grep, git, systemctl & journalctl, sed, Processes (ps, pgrep, pkill), dd, rm, tar, ln | SCHTASKS, FINDSTR & FIND, sfc & DISM, TASKLIST & TASKKILL, DEL & RMDIR, MKLINK, DIR, winget |
+| Searching inside files | **grep** (with the pattern helper) | **FINDSTR & FIND** (with the pattern helper) |
+| Coming next | git, systemctl & journalctl, sed & awk, Processes (ps, pgrep, pkill), dd, rm, tar, ln | sfc & DISM, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, MKLINK, DIR, winget |
 
 The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the blue light beside the slider (it lights up) to explore the other system's commands. They can be built and learned, but not run, on this computer.
 
@@ -92,6 +93,9 @@ webui/web/
   commands/icacls.js                ICACLS, with the PowerShell way
   commands/ssh.js                   ssh, scp, ssh-keygen, ssh-copy-id and ~/.ssh/config shortcuts
   commands/forfiles.js              FORFILES, with the PowerShell way
+  commands/pattern.js               the pattern helper and live test shared by grep and FINDSTR
+  commands/grep.js                  grep
+  commands/findstr.js               FINDSTR & FIND, with the PowerShell way
   help.js, brand.js, fonts/         F1 help and About, the >cs_ logo, fonts
 winres/              Windows icon and version details
 packaging/           AppStream metadata for software centres (developer name, description, licence)
@@ -116,7 +120,7 @@ packaging/           AppStream metadata for software centres (developer name, de
 - Exit codes are translated into plain language.
 - Passwords can't be typed in for you. Use SSH keys, or copy the command into a terminal.
 
-## Testing status (0.6.0)
+## Testing status (0.7.0)
 
 | Area | Status |
 |---|---|
@@ -124,6 +128,8 @@ packaging/           AppStream metadata for software centres (developer name, de
 | find traps (`-size` rounding, `-mtime` whole days, `-delete` order) | Checked against GNU findutils 4.9 |
 | cron | Schedules, traps and next runs tested; **Add to my crontab** and **Preview** tested against a real crontab (backup, no edits to existing lines, duplicates skipped); cron's PATH checked on a real cron daemon; every systemd `OnCalendar` checked with `systemd-analyze` |
 | ssh & scp | Every task tested in the interface against a real OpenSSH 9.6 server: test connection (unknown host fails, accept-new works), remote command, scp of a folder with spaces, ssh-keygen (and refusing to overwrite), **Add to my ssh config** (backup, private file, duplicate names refused). The -p/-P trap, BatchMode and the "first value wins" config rule checked on real tools. ssh-copy-id is built only (it needs a password typed in a terminal) |
+| grep | Run in the interface against real files with GNU grep 3.11 (found, nothing found, sub-folders, file lists). The live test's pattern conversion agrees with GNU grep on 344 combinations |
+| FINDSTR & FIND | Command building, warnings and the live test checked against Microsoft's findstr reference. **Not yet run on Windows** |
 | FORFILES | Command building, dry runs and warnings checked in the interface against Microsoft's forfiles reference. **Not yet run on Windows** |
 | ICACLS | Command building checked in the interface against Microsoft's icacls reference. **Not yet run on Windows** |
 | `.deb` | Built, installed, run and removed on Ubuntu; menu entry validated |

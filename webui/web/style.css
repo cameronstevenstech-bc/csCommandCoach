@@ -45,6 +45,13 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .title .by { font-size: 12px; color: var(--dim); margin-left: 10px; letter-spacing: .02em; }
 .spacer { flex: 1; }
 .tk.sep { color: var(--dim); }
+textarea.lines { width: 100%; resize: vertical; font: 13px/1.5 var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.ptest { width: 100%; border-collapse: collapse; font: 12.5px/1.45 var(--mono); margin-top: 4px; }
+.ptest td { padding: 2px 6px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: pre-wrap; word-break: break-all; }
+.ptest td:first-child { width: 1.6em; text-align: center; }
+.ptest .yes td:first-child { color: var(--safe, #3ecf8e); }
+.ptest .no td { color: var(--dim); }
+.ptest mark { background: color-mix(in srgb, var(--accent) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 /* Header tools with the hint line tucked underneath: the header is tall enough for it, so nothing floats. */
 .toolsbox { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: 0 0 330px; }
 .tools { display: flex; gap: 4px; white-space: nowrap; }

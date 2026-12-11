@@ -12,6 +12,8 @@ function helpSections(cmd, info) {
     find: ["https://www.gnu.org/software/findutils/manual/html_mono/find.html", "the GNU find manual"], for: ["https://learn.microsoft.com/windows-server/administration/windows-commands/for", "Microsoft's FOR reference"],
     ssh: ["https://www.openssh.com/manual.html", "the OpenSSH manual pages (ssh, scp, ssh-keygen, ssh_config)"],
     forfiles: ["https://learn.microsoft.com/windows-server/administration/windows-commands/forfiles", "Microsoft's FORFILES reference"],
+    grep: ["https://www.gnu.org/software/grep/manual/grep.html", "the GNU grep manual"],
+    findstr: ["https://learn.microsoft.com/windows-server/administration/windows-commands/findstr", "Microsoft's FINDSTR reference (and find)"],
     cron: ["https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html", "crontab(5) on Ubuntu"],
     icacls: ["https://learn.microsoft.com/windows-server/administration/windows-commands/icacls", "Microsoft's icacls reference"] }[cmd.id];
   const own = (cmd.help ? cmd.help(info) : []).map(s => ({ ...s, sub: true }));

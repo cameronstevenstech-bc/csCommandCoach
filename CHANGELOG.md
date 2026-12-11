@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0 — 11 Dec 2026
+- **New: grep** (Linux).
+  - **Options:** pattern type (`-E` extended, the default; plain basic; `-P` Perl-style; `-F` plain text), ignore case, whole words or lines, inverted search, sub-folders with include/exclude, skip binary files, line numbers, count, list files, only the matching part, context lines, a match limit.
+  - **Explains grep's exit codes:** 1 means "nothing found", not an error; 2 means an error.
+  - **Warns about the traps:**
+    - plain grep treats `+ ? | ( ) { }` as ordinary characters (checked with GNU grep 3.11);
+    - `*` in a pattern isn't "anything";
+    - a file-name wildcard typed as the pattern;
+    - a folder without `-r`.
+- **New: FINDSTR & FIND** (Windows).
+  - One command, with a switch between the two.
+  - **Always writes `/R` or `/L`,** so nobody has to remember which is the default.
+  - **Shows that spaces separate words** (a line with any of them matches), and that `/C:` keeps a phrase together.
+  - **Warns about FINDSTR's missing pattern symbols** (no `+ ? | ( ) { }`).
+  - **Runs through cmd exactly as shown,** so FIND gets the quotes it requires.
+  - **The PowerShell way:** `Select-String`, which ignores case by default (the opposite of FINDSTR).
+- **New: the pattern helper,** shared by both.
+  - Building blocks (any character, repeat, one or more, start/end of line, digit, letter, sets, word edge, OR, group) insert the right syntax for the chosen pattern type, or explain why that type doesn't have it.
+  - **Live test:** paste sample lines and see which would be shown, with the matches highlighted, before searching anything.
+  - The live test agrees with real GNU grep on 344 combinations of pattern, pattern type, `-i` and `-w`.
+
 ## 0.6.1 — 7 Dec 2026
 - **The command list is back:** click the command name for a drop-down of every command. The **‹ ›** slider, the dots and the **blue light** all stay.
 - With the blue light on, your own system's commands come first and the other system's follow under their own heading, in both the list and the slider.

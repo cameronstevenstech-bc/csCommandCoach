@@ -344,6 +344,8 @@ func explainExit(engine string, code int) Exit {
 			return Exit{Code: 0, OK: true, Meaning: "Finished. icacls lists how many files it processed and how many failed just above."}
 		}
 		return Exit{Code: code, Meaning: "icacls couldn't process some files (often 'Access is denied'; run as administrator for system folders). Scroll up for the messages."}
+	case "grep":
+		return grepExit(code)
 	case "ssh":
 		if code == 0 {
 			return Exit{Code: 0, OK: true, Meaning: "Finished: connected, logged in, and the remote command succeeded."}
