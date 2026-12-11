@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.1" date="2026-12-11">
+      <description>
+        <p>The native window can now be made as narrow as the layout allows (440 pixels), instead of stopping at 1000.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-11">
       <description>
         <p>Adds grep (Linux) and FINDSTR &amp; FIND (Windows), with a pattern helper and a live test on sample lines.</p>

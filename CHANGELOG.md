@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1 — 11 Dec 2026
+- The native build's window could not be made narrower than 1,000 pixels (a minimum set before the layout worked in narrow windows). It now goes down to 440 × 520, matching the layout.
+
 ## 0.7.0 — 11 Dec 2026
 - **New: grep** (Linux).
   - **Options:** pattern type (`-E` extended, the default; plain basic; `-P` Perl-style; `-F` plain text), ignore case, whole words or lines, inverted search, sub-folders with include/exclude, skip binary files, line numbers, count, list files, only the matching part, context lines, a match limit.

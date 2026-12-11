@@ -30,8 +30,8 @@ func main() {
 		Title:            "csCommandCoach",
 		Width:            1360,
 		Height:           900,
-		MinWidth:         1000,
-		MinHeight:        680,
+		MinWidth:         440, // the layout works down to 420 px wide
+		MinHeight:        520,
 		BackgroundColour: &options.RGBA{R: 0x12, G: 0x23, B: 0x2E, A: 255},
 		AssetServer:      &assetserver.Options{Assets: webui.FS()},
 		OnStartup: func(ctx context.Context) {
