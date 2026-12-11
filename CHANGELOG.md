@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (next batch)
+- **grep now includes fgrep and egrep,** the old names for `grep -F` and `grep -E`:
+  - **Labels:** the pattern types say which old command each one replaces.
+  - **A switch:** *Write it the old way* builds and runs the fgrep / egrep form.
+  - **A help page** explains their history: deprecated upstream since 2007; since GNU grep 3.8 they print an "obsolescent" warning, which Fedora shows and Debian/Ubuntu remove.
+
 ## 0.7.1 — 11 Dec 2026
 - The native build's window could not be made narrower than 1,000 pixels (a minimum set before the layout worked in narrow windows). It now goes down to 440 × 520, matching the layout.
 - **Header and footer tidy-up:**

@@ -10,15 +10,30 @@ import (
 	"strings"
 )
 
-func findGrep() EngineInfo {
-	e := EngineInfo{ID: "grep", Name: "grep"}
+func findGrep() EngineInfo { return findGrepNamed("grep") }
+
+// findGrepNamed finds grep, or its old aliases fgrep (= grep -F) and egrep (= grep -E).
+func findGrepNamed(name string) EngineInfo {
+	e := EngineInfo{ID: name, Name: name}
 	if runtime.GOOS == "windows" {
 		e.WhyNotRun = "grep is a Linux command. On Windows, FINDSTR and PowerShell's Select-String do the same job."
 		return e
 	}
-	p, err := exec.LookPath("grep")
+	p, err := exec.LookPath(name)
 	if err != nil {
-		e.WhyNotRun = "grep wasn't found (it's part of every Linux system; on Kubuntu/Ubuntu: sudo apt install grep)."
+		e.WhyNotRun = name + " wasn't found. grep is part of every Linux system; fgrep and egrep are old aliases some systems no longer install (use grep -F / grep -E)."
+		return e
+	}
+	if name != "grep" { // a two-line script that runs grep; report grep's version
+		if g, err := exec.LookPath("grep"); err == nil {
+			if out, err := exec.Command(g, "--version").Output(); err == nil {
+				first := strings.TrimSpace(strings.SplitN(string(out), "\n", 2)[0])
+				if f := strings.Fields(first); len(f) > 0 {
+					e.Version = f[len(f)-1]
+				}
+			}
+		}
+		e.Path, e.CanRun = p, true
 		return e
 	}
 	e.Path, e.CanRun = p, true

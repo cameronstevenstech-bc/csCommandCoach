@@ -68,7 +68,8 @@ func (a *App) Info() Info {
 	in := Info{App: AppName, Version: AppVersion, URL: AppURL, OS: runtime.GOOS, Shell: a.Shell,
 		Home: home, PathSep: string(os.PathSeparator), CanPick: a.PickerFn != nil || nativePickerAvailable()}
 	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls(),
-		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles(), findGrep()}
+		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles(), findGrep(),
+		findGrepNamed("fgrep"), findGrepNamed("egrep")}
 	in.Default = "rsync"
 	if runtime.GOOS == "windows" {
 		in.Default = "robocopy"
@@ -317,8 +318,8 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findSSHConfig()
 	case "forfiles":
 		eng = findForfiles()
-	case "grep":
-		eng = findGrep()
+	case "grep", "fgrep", "egrep":
+		eng = findGrepNamed(req.Engine)
 	default:
 		return StartResult{}, errors.New("unknown engine " + req.Engine)
 	}

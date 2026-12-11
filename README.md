@@ -41,7 +41,7 @@ Each computer gets its own edition, chosen automatically:
 | Searching / loops | **find** | **FOR** |
 | Scheduling / permissions | **cron** (with the systemd-timer way) | **ICACLS** |
 | Remote computers / clean-ups | **ssh & scp** (connect, run, copy, keys, shortcuts) | **FORFILES** |
-| Searching inside files | **grep** (with the pattern helper) | **FINDSTR & FIND** (with the pattern helper) |
+| Searching inside files | **grep**, including fgrep and egrep (with the pattern helper) | **FINDSTR & FIND** (with the pattern helper) |
 | Coming next | git, systemctl & journalctl, sed & awk, Processes (ps, pgrep, pkill), dd, rm, tar, ln | sfc & DISM, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, MKLINK, DIR, winget |
 
 The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the blue light beside the slider (it lights up) to explore the other system's commands. They can be built and learned, but not run, on this computer.

@@ -6,9 +6,14 @@
 "use strict";
 
 const grepFlavour = o => o.ptype || "ere";
+// fgrep = grep -F and egrep = grep -E: the old names, still installed. Upstream GNU grep
+// (3.8+) prints an "obsolescent" warning for them; Debian/Ubuntu removed that warning.
+const grepOld = o => !!o.oldname && (grepFlavour(o) === "fixed" || grepFlavour(o) === "ere");
+const grepProg = o => grepOld(o) ? (grepFlavour(o) === "fixed" ? "fgrep" : "egrep") : "grep";
 
 registerCommand({
-  id: "grep", name: "grep", title: "Find lines that match a pattern, inside files", os: "linux", engine: "grep", mode: "args",
+  id: "grep", name: "grep", title: "Find lines that match a pattern, inside files (and fgrep, egrep)", os: "linux", engine: "grep", mode: "args",
+  prog: ctx => grepProg(ctx.o),
   quote: shQuote,
   runLabel: "Search", noDry: true,
   about: "grep reads files line by line and prints the lines that match a pattern: a word, a phrase, or a regular expression. It's the everyday way to search logs, settings and code.",
@@ -29,12 +34,16 @@ registerCommand({
   options: [
     { id: "ptype", g: "match", flag: "-E / -P / -F", label: "Pattern type", type: "choice", risk: "info",
       choices: [
-        { v: "ere", label: "-E  extended (recommended)", what: "+ ? | ( ) { } work as you'd expect. The same as egrep." },
+        { v: "ere", label: "-E  extended (recommended; the old egrep)", what: "+ ? | ( ) { } work as you'd expect. The old egrep command is the same thing." },
         { v: "bre", label: "(none)  basic: plain grep", what: "+ ? | ( ) { } are ordinary characters unless you put \\ before them." },
         { v: "pcre", label: "-P  Perl-style", what: "Adds \\d (digit), \\s (space), lookarounds and more. The style most websites use." },
-        { v: "fixed", label: "-F  plain text, no pattern", what: "Every character means itself. Fastest, and safest for text with dots or brackets in it." },
+        { v: "fixed", label: "-F  plain text, no pattern (the old fgrep)", what: "Every character means itself. Fastest, and safest for text with dots or brackets in it. The old fgrep command is the same thing." },
       ],
       what: "How grep reads your pattern.", effect: "The classic trap: plain grep 'ca+t' looks for the text 'ca+t'. grep -E 'ca+t' finds cat, caat, caaat." },
+    { id: "oldname", g: "match", flag: o => grepFlavour(o) === "fixed" ? "fgrep" : "egrep", label: "Write it the old way (fgrep / egrep)", type: "flag", risk: "caution",
+      show: o => grepFlavour(o) === "fixed" || grepFlavour(o) === "ere",
+      what: "fgrep is the old name for grep -F, and egrep for grep -E. You'll meet them in older scripts and websites.",
+      effect: "They work, but upstream GNU grep has called them obsolescent since 2007 and, from version 3.8, prints a warning each time (Fedora shows it; Debian and Ubuntu removed it). Prefer grep -F / grep -E in anything you keep." },
     { id: "i", g: "match", flag: "-i", label: "Ignore upper/lower case", type: "flag", risk: "safe", what: "Error, ERROR and error all match.", effect: "grep is case-sensitive without it." },
     { id: "w", g: "match", flag: "-w", label: "Whole words only", type: "flag", risk: "safe", what: "cat matches 'cat' but not 'scatter' or 'category'.", effect: "A 'word' is letters, digits and underscores." },
     { id: "x", g: "match", flag: "-x", label: "Whole line must match", type: "flag", risk: "safe", what: "The entire line has to match the pattern, not just part of it.", effect: "Like putting ^ at the start and $ at the end." },
@@ -72,7 +81,8 @@ registerCommand({
   build(ctx) {
     const o = ctx.o, f = ctx.f, t = grepFlavour(o);
     const tflag = { ere: "-E", pcre: "-P", fixed: "-F" }[t];
-    if (tflag) ctx.a(tflag, "which", "ptype");
+    if (grepOld(o)) ctx.engine = grepProg(o);           // fgrep / egrep already imply -F / -E
+    else if (tflag) ctx.a(tflag, "which", "ptype");
     for (const k of ["i", "w", "x", "v"]) if (o[k]) ctx.a("-" + k, "which", k);
     if (o.r) ctx.a("-r", "mode", "r");
     if (o.r && (o.include || "").trim()) ctx.a("--include=" + o.include.trim(), "mode", "include");
@@ -94,7 +104,10 @@ registerCommand({
     const o = ctx.o, f = ctx.f, L = [], W = [], t = grepFlavour(o), p = f.pattern || "";
     const where = (f.path || "").trim() || "the file";
     L.push(`${o.v ? "Prints the lines that <b>don't</b> match" : o.c ? "Counts the lines that match" : o.l ? "Lists the files that have a line matching" : o.o ? "Prints just the matching text of" : "Prints the lines that match"} <code>${escH(p || "PATTERN")}</code> (${PAT_FLAVOUR_NAMES[t]}${o.i ? ", any case" : ""}${o.w ? ", whole words" : ""}${o.x ? ", whole lines" : ""}) in <b>${escH(where)}</b>${o.r ? " and every folder below it" : ""}.`);
-    L.push("grep only reads; it never changes files.");
+    L.push(`${grepOld(o) ? grepProg(o) : "grep"} only reads; it never changes files.`);
+    if (grepOld(o)) W.push(["caution", `<code>${grepProg(o)}</code> is the old name for <code>grep ${t === "fixed" ? "-F" : "-E"}</code>. It works, but upstream GNU grep calls it obsolescent and prints <i>"${grepProg(o)}: warning: ${grepProg(o)} is obsolescent"</i> each time (Fedora shows this; Ubuntu and Debian removed the warning). In scripts you keep, write <code>grep ${t === "fixed" ? "-F" : "-E"}</code>.`]);
+    else if (t === "fixed") L.push("<code>grep -F</code> is what the old <code>fgrep</code> command does.");
+    else if (t === "ere") L.push("<code>grep -E</code> is what the old <code>egrep</code> command does.");
     const test = patTestHTML(p, f.sample, { flavour: t, ignoreCase: !!o.i, word: !!o.w, line: !!o.x, invert: !!o.v });
     if (test) L.push(test); else if (p) L.push("Paste a few sample lines in the box above to test the pattern before searching.");
     if (t === "bre" && /[+?|{}()]/.test(p.replace(/\\./g, ""))) W.push(["caution", "Basic patterns treat + ? | ( ) { } as ordinary characters, so they'll be looked for literally. Choose <b>-E extended</b> if you meant them as pattern symbols."]);
@@ -118,6 +131,13 @@ registerCommand({
 
   help: info => [
     { id: "grep-patterns", title: "Patterns (and their traps)", html: PAT_HELP },
+    { id: "grep-old", title: "fgrep and egrep", html: `
+      <h2>fgrep and egrep</h2>
+      <p><code>fgrep</code> is the old name for <code>grep -F</code> (plain text, no pattern symbols), and <code>egrep</code> for <code>grep -E</code> (extended patterns). They date from when these were separate programs; today they just run grep with that option. You'll still meet them in older scripts, books and websites.</p>
+      <ul><li>Upstream GNU grep has called them obsolescent since 2007, and since version 3.8 (2022) they print a warning, e.g. <code>fgrep: warning: fgrep is obsolescent; using grep -F</code>.</li>
+      <li>Debian and Ubuntu (so Kubuntu) removed that warning and still ship both. Fedora shows it.</li>
+      <li>They're not part of the POSIX standard, so for anything you keep, write <code>grep -F</code> and <code>grep -E</code>.</li></ul>
+      <p>In csCommandCoach, choose <i>-F plain text</i> or <i>-E extended</i> as the pattern type, then tick <i>Write it the old way</i> to see (and run) the fgrep / egrep form.</p>` },
     { id: "grep-recipes", title: "Everyday grep", html: `
       <h2>Everyday grep</h2>
       <table>
