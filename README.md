@@ -27,7 +27,7 @@ Get the latest files from the **[Releases](../../releases)** page:
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
 - Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
 - Click the command name for the list of commands, or use **‹ ›** to step between them (or **Alt+←** / **Alt+→**, or click a dot). The blue light to the right adds the other system's commands: lit is on, dark is off (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
-- Point at anything in the header and a line under Help and About explains it.
+- Point at anything in the header (or at Help and About in the footer) and the orange-framed box at the top right explains it.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
 

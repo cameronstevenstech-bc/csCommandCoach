@@ -327,7 +327,7 @@ let HINT_EL = null;
 function setHint(el) {
   if (el !== undefined) HINT_EL = el;
   const h = $("#hint"); if (!h) return;
-  h.textContent = HINT_EL && document.body.contains(HINT_EL) && HINT_EL.dataset.hint ? HINT_EL.dataset.hint : "Point at anything up here for a quick explanation.";
+  h.textContent = HINT_EL && document.body.contains(HINT_EL) && HINT_EL.dataset.hint ? HINT_EL.dataset.hint : "Point at a control up here for a quick explanation.";
   h.classList.toggle("idle", !HINT_EL);
 }
 function toggleOther() {
@@ -354,6 +354,10 @@ function wire() {
   top.addEventListener("mouseleave", () => setHint(null));
   top.addEventListener("focusin", e => { const el = e.target.closest("[data-hint]"); if (el) setHint(el); });
   top.addEventListener("focusout", () => setHint(null));
+  $("#footCopy").textContent = `© 2026 Cameron Stevens · csTechnologies · v${INFO.version}`;
+  const foot = $("#foot");
+  foot.addEventListener("mouseover", e => { const el = e.target.closest("[data-hint]"); if (el !== HINT_EL) setHint(el); });
+  foot.addEventListener("mouseleave", () => setHint(null));
   new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", top.offsetHeight + "px")).observe(top);
   $("#compact").onchange = e => { S.compact = e.target.checked; refresh(); };
 

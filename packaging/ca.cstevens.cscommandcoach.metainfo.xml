@@ -47,7 +47,7 @@
   <releases>
     <release version="0.7.1" date="2026-12-11">
       <description>
-        <p>The native window can now be made as narrow as the layout allows (440 pixels), instead of stopping at 1000.</p>
+        <p>The native window can now be made as narrow as the layout allows (440 pixels), instead of stopping at 1000. Hints now appear in a fixed orange-framed box in the header; Help, About, the copyright and the version moved to a small footer.</p>
       </description>
     </release>
     <release version="0.7.0" date="2026-12-11">

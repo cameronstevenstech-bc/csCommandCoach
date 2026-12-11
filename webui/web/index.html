@@ -25,14 +25,8 @@
   </div>
   <button class="led" id="ledOther" role="switch" aria-checked="false"><i></i><span id="ledLabel"></span></button>
   <div class="spacer"></div>
-  <div class="toolsbox">
-    <div class="tools">
-      <button class="ghost" id="btnExplain" data-hint="Show the Explain and summary panel.">Explain</button>
-      <button class="ghost" id="btnHelp" data-hint="Help for this command and every option (F1).">Help <kbd>F1</kbd></button>
-      <button class="ghost" id="btnAbout" data-hint="About csCommandCoach and csTechnologies.">About</button>
-    </div>
-    <div class="hint" id="hint" aria-live="polite"></div>
-  </div>
+  <button class="ghost" id="btnExplain" data-hint="Show the Explain and summary panel.">Explain</button>
+  <div class="hintbox" aria-live="polite"><span class="hint" id="hint"></span></div>
 </header>
 
 <main>
@@ -74,6 +68,13 @@
     <button id="btnCopy">Copy command</button>
     <button id="btnDry" class="secondary">Dry run</button>
     <button id="btnRun" class="primary">Run</button>
+  </div>
+  <div class="foot" id="foot">
+    <button class="footlink" id="btnHelp" data-hint="Help for this command and every option (F1).">Help <kbd>F1</kbd></button>
+    <span class="footsep">·</span>
+    <button class="footlink" id="btnAbout" data-hint="About csCommandCoach and csTechnologies.">About</button>
+    <span class="footspace"></span>
+    <span class="footcopy" id="footCopy"></span>
   </div>
 </footer>
 

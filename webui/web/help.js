@@ -24,7 +24,7 @@ function helpSections(cmd, info) {
       <h1>csCommandCoach help</h1>
       <p>csCommandCoach builds command lines for tools people find tricky, explains every part, and can run them for you. This is the <b>${ed}</b>. Use it to learn how a command works, or just to get a job done safely.</p>
       <ol>
-        <li><b>Pick a command</b>: click its name at the top for the list, or step with the <b>‹ ›</b> arrows (now: <b>${escH(cmd.name)}</b>, ${escH(cmd.title.toLowerCase())}). The blue light to their right adds the other system's commands: <b>dark</b> means this system's only, <b>lit</b> means both (the others are build and learn only). Point at anything in the header for a short explanation under Help and About.</li>
+        <li><b>Pick a command</b>: click its name at the top for the list, or step with the <b>‹ ›</b> arrows (now: <b>${escH(cmd.name)}</b>, ${escH(cmd.title.toLowerCase())}). The blue light to their right adds the other system's commands: <b>dark</b> means this system's only, <b>lit</b> means both (the others are build and learn only). Point at anything in the header for a short explanation in the orange-framed box at the top right. Help and About are at the bottom right.</li>
         <li><b>Fill in the boxes</b> at the top: folders, files or text the command works on. <i>Browse…</i> picks a folder.</li>
         <li><b>Start from a preset</b>, or tick options yourself. Options are grouped on tabs; the number on a tab is how many of its options are on, and a tab turns red when anything that deletes files is switched on.</li>
         <li><b>Read the command</b> at the bottom and the <i>What this command will do</i> panel. Windows commands also show <i>The PowerShell way</i>.</li>

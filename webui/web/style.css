@@ -10,7 +10,7 @@
   --safe: #7FD1A8; --info: #8AB4FF; --caution: #F5C86B; --danger: #FF6B6B;
   --sans: "SG", system-ui, "Segoe UI", Ubuntu, sans-serif;
   --mono: "JBM", ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
-  --dock-h: 158px;
+  --dock-h: 178px;
   --sb-thumb: rgba(185, 211, 220, .14);       /* scrollbar at rest: a faint hint */
   --sb-thumb-hot: rgba(185, 211, 220, .38);   /* scrollbar while you're over the area */
 }
@@ -53,10 +53,20 @@ textarea.lines { width: 100%; resize: vertical; font: 13px/1.5 var(--mono); back
 .ptest .no td { color: var(--dim); }
 .ptest mark { background: color-mix(in srgb, var(--accent) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 /* Header tools with the hint line tucked underneath: the header is tall enough for it, so nothing floats. */
-.toolsbox { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: 0 0 330px; }
-.tools { display: flex; gap: 4px; white-space: nowrap; }
-.hint { font-size: 12px; line-height: 15px; height: 30px; width: 100%; color: var(--ink); text-align: right; padding-right: 10px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; transition: color .15s; }
+/* The hint box: a fixed-size, fine orange frame that explains whatever the pointer is over.
+   Its size never changes with the text: long hints are cut to two lines. */
+.hintbox { flex: 0 0 340px; height: 46px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent); border-radius: 10px;
+           padding: 0 12px; display: flex; align-items: center; overflow: hidden; }
+.hint { font-size: 12px; line-height: 15px; max-height: 30px; width: 100%; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; transition: color .15s; }
 .hint.idle { color: var(--dim); }
+/* Help and About live quietly in the footer. */
+.foot { display: flex; align-items: center; gap: 6px; height: 14px; margin-top: -2px; }
+.footspace { flex: 1; }
+.footcopy { font-size: 11px; color: var(--dim); opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.footlink { background: none; border: 0; padding: 0 2px; font: 11.5px var(--sans); color: var(--dim); cursor: pointer; }
+.footlink:hover, .footlink:focus-visible { color: var(--accent2); }
+.footlink kbd { font-size: 10px; padding: 0 4px; border-color: var(--line); color: var(--dim); }
+.footsep { color: var(--line); font-size: 11px; }
 /* LED switch: dark blue = this edition only, lit blue = the other edition's commands too. */
 .led { display: flex; align-items: center; gap: 7px; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 6px 8px; color: var(--mute); font: 600 11px var(--mono); letter-spacing: .03em; cursor: pointer; margin-left: 2px; }
 .led:hover, .led:focus-visible { border-color: var(--line); background: var(--bg); color: var(--ink); }
@@ -267,7 +277,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr clamp(300px, 28vw, 380
 @media (max-width: 1180px) { .title { display: none; } }
 @media (max-width: 1100px) {
   .title .by { display: none; }
-  .toolsbox { flex-basis: 250px; }
+  .hintbox { flex-basis: 280px; }
   .legend { display: none; }
 }
 /* Below 920px the Explain/summary column becomes a slide-out panel, opened from the header. */
@@ -283,10 +293,10 @@ main { flex: 1; display: grid; grid-template-columns: 1fr clamp(300px, 28vw, 380
   .term { left: 8px; right: 8px; }
 }
 @media (max-width: 640px) {
-  .title, #btnAbout { display: none; }   /* the logo still opens About */
-  .top { flex-wrap: wrap; row-gap: 2px; }
-  .toolsbox { display: contents; }
-  .hint { order: 10; flex-basis: 100%; max-width: none; height: 16px; -webkit-line-clamp: 1; text-align: left; padding: 0 2px; }
+  .title { display: none; }
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top .hintbox { order: 10; flex: 0 0 100%; height: 30px; }   /* its own row; still a fixed size */
+  .hint { -webkit-line-clamp: 1; max-height: 15px; }
   .led span { display: none; }
   .led { margin-left: 4px; padding: 6px; }
   .top button.ghost { padding: 6px 8px; }
@@ -344,7 +354,7 @@ button.mini { padding: 2px 9px; font-size: 12px; letter-spacing: 0; text-transfo
 .help-nav a.sub { padding-left: 22px; font-size: 13px; }
 .help-nav .hn-sep { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim); padding: 14px 10px 4px; }
 @media (max-width: 1100px) { .cmdpick { width: 320px; } }
-@media (max-width: 920px) { .cmdpick { width: 230px; } .toolsbox { flex-basis: 240px; } .top kbd { display: none; } .tools button.ghost { padding: 6px 8px; } .led span { display: none; } .led { padding: 6px; margin-left: 4px; } }
+@media (max-width: 920px) { .cmdpick { width: 230px; } .hintbox { flex-basis: 230px; } .top button.ghost { padding: 6px 8px; } .led span { display: none; } .led { padding: 6px; margin-left: 4px; } }
 @media (max-width: 640px) { .cmdpick { width: 150px; } .cmdpick .cp-title, .cmdpick .cp-dash { display: none; } .cmdpick-wrap { margin-left: 4px; } .cmdstep { width: 24px; } }
 .field-row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; }
 .cmd .tk { white-space: pre-wrap; }

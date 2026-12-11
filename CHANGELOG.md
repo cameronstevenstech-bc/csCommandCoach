@@ -2,6 +2,10 @@
 
 ## 0.7.1 — 11 Dec 2026
 - The native build's window could not be made narrower than 1,000 pixels (a minimum set before the layout worked in narrow windows). It now goes down to 440 × 520, matching the layout.
+- **Header and footer tidy-up:**
+  - **Hint box:** the hint text now sits in a fixed-size box with a fine orange rounded frame, centred in the header. Its size never changes as the text changes; long hints are cut to two lines. In narrow windows it takes its own row.
+  - **Help (F1) and About** moved to a small, quiet footer on the left.
+  - **Copyright and version** (© 2026 Cameron Stevens · csTechnologies · v0.7.1) sit discreetly on the right of the footer.
 
 ## 0.7.0 — 11 Dec 2026
 - **New: grep** (Linux).
