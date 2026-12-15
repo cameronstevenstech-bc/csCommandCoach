@@ -27,12 +27,15 @@ window() {
   ls -lh dist/cscommandcoach dist/cscommandcoach.exe
 }
 
+# The .deb installs the native build (its own window, no browser). Decided 14 Dec 2026:
+# the browser-window build is no longer released; it stays in the code for development
+# and the automated interface tests. Build the native program first: ./build.sh native
 deb() {
-  [ -x dist/cscommandcoach ] || window
+  [ -x dist/cscommandcoach-native ] || { echo "dist/cscommandcoach-native is missing: run ./build.sh native first (needs libgtk-3-dev and libwebkit2gtk-4.1-dev)."; exit 1; }
   P=dist/deb/cscommandcoach_${VERSION}_amd64
   rm -rf dist/deb && mkdir -p "$P/DEBIAN" "$P/usr/bin" "$P/usr/share/applications" \
     "$P/usr/share/icons/hicolor/256x256/apps" "$P/usr/share/doc/cscommandcoach"
-  install -m 0755 dist/cscommandcoach "$P/usr/bin/cscommandcoach"
+  install -m 0755 dist/cscommandcoach-native "$P/usr/bin/cscommandcoach"
   install -m 0644 webui/web/icon-256.png "$P/usr/share/icons/hicolor/256x256/apps/cscommandcoach.png"
   # AppStream metadata: gives software centres the developer name, description and licence
   install -D -m 0644 packaging/ca.cstevens.cscommandcoach.metainfo.xml "$P/usr/share/metainfo/ca.cstevens.cscommandcoach.metainfo.xml"
@@ -60,16 +63,15 @@ Priority: optional
 Architecture: amd64
 Maintainer: Cameron Stevens <camerons@live.ca>
 Installed-Size: $SIZE
+Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0
 Recommends: rsync
-Suggests: chromium | google-chrome-stable | microsoft-edge-stable | brave-browser
 Homepage: https://cstevens.ca
 Description: build, learn and run tricky command-line tools
  csCommandCoach builds command lines for rsync, find and other tools people
  find tricky, explains every option in plain language, warns about risky
  combinations, and can run the command with a dry run first.
  .
- It opens in a Chrome, Chromium, Edge or Brave app window if one is
- installed, otherwise in your default browser.
+ It opens in its own window (GTK and WebKitGTK); no web browser is needed.
 CTRL
   dpkg-deb --build --root-owner-group "$P" "dist/cscommandcoach_${VERSION}_amd64.deb" >/dev/null
   rm -rf dist/deb

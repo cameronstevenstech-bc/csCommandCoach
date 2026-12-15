@@ -14,11 +14,9 @@ Get the latest files from the **[Releases](../../releases)** page:
 
 | File | For |
 |---|---|
-| `cscommandcoach_VERSION_amd64.deb` | Kubuntu, Ubuntu, Debian, Mint, Pop!_OS (64-bit) |
-| `cscommandcoach-linux-amd64` | any 64-bit Linux, no install needed |
-| `cscommandcoach-windows-amd64.exe` | Windows 10 and 11 (64-bit) |
-| `cscommandcoach-native-linux-amd64` | native window, no browser needed (needs WebKitGTK 4.1, standard on Kubuntu/Ubuntu 24.04+) |
-| `cscommandcoach-native-windows-amd64.exe` | native window on Windows, no browser needed (uses WebView2) |
+| `cscommandcoach_VERSION_amd64.deb` | Kubuntu, Ubuntu (22.04 and later), Debian, Mint, Pop!_OS (64-bit). Installs the libraries it needs. |
+| `cscommandcoach-linux-amd64` | any 64-bit Linux with GTK 3 and WebKitGTK 4.1, no install needed |
+| `cscommandcoach-windows-amd64.exe` | Windows 11 and Windows Server (64-bit; uses WebView2). Tested on Windows 11 Pro and Windows Server. |
 | `SHA256SUMS.txt` | checksums to verify the downloads |
 
 - Pick a command from the list at the top, fill in the folders or text it works on, and tick options grouped on tabs.
@@ -53,35 +51,35 @@ On Linux, `rcopy` is a small RDMA network test program, not a Robocopy equivalen
 **Linux (.deb):** double-click `cscommandcoach_0.5.0_amd64.deb`, or run
 
 ```bash
-sudo apt install ./cscommandcoach_0.5.0_amd64.deb
+sudo apt install ./cscommandcoach_VERSION_amd64.deb
 ```
 
 It adds `cscommandcoach` and an app-menu entry with the `>cs_` icon. Remove it with `sudo apt remove cscommandcoach`.
 
-**Windows:** run `cscommandcoach.exe`. No installer yet.
+**Windows:** run `cscommandcoach-windows-amd64.exe`. No installer yet.
 
-**Without installing:** run `dist/cscommandcoach` (Linux) or `dist/cscommandcoach.exe` (Windows). `cscommandcoach --install-desktop` adds a Linux menu entry for your user only.
-
-The window opens in a Chrome, Chromium, Edge or Brave app window: no tabs, no address bar, and closing it quits the app. Windows 10 and 11 always have Edge. On Linux, if none is installed, it opens in your default browser (`sudo snap install chromium` gives the app-window look). Use `--browser /path/to/browser` to choose one.
+csCommandCoach opens in its own window (GTK + WebKitGTK on Linux, WebView2 on Windows); no web browser is needed.
 
 ## Building
 
 ```bash
-./build.sh            # window build for Linux and Windows -> dist/
-./build.sh deb        # Linux .deb package -> dist/cscommandcoach_VERSION_amd64.deb
-./build.sh native     # native Wails build for this Linux machine -> dist/cscommandcoach-native
-./build.sh test       # tests, including real rsync and find runs
+./build.sh native          # the app for Linux -> dist/cscommandcoach-native
+./build.sh native-windows  # the app for Windows (cross-compiled) -> dist/cscommandcoach-native.exe
+./build.sh deb             # Linux .deb of the native build -> dist/cscommandcoach_VERSION_amd64.deb
+./build.sh test            # tests, including real rsync and find runs
+./build.sh                 # developer build only: the same interface served to a browser window
+                           # (used by the automated interface tests; not released)
 ```
 
 - **Requirements:** Go (go.mod targets 1.22; built and tested with 1.24). The `.deb` also needs `dpkg-deb`, which every Debian/Ubuntu system has.
 - **Windows icon:** the `.exe` gets its icon when `x86_64-w64-mingw32-windres` is installed (`sudo apt install binutils-mingw-w64-x86-64`). The ready-made `rsrc_windows_amd64.syso` is included, so a plain `go build` for Windows has the icon too.
-- **Native build:** needs `sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev` first.
+- **Native builds:** need `sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev` first. The Windows one cross-compiles from Linux (no extra tools).
 
 ## Project layout
 
 ```
-main.go              window build (HTTP on 127.0.0.1 + app window, --install-desktop)
-native/main.go       native Wails build (separate Go module)
+native/main.go       the app: native Wails build (separate Go module)
+main.go              developer build (HTTP on 127.0.0.1 + a browser app window), used for automated tests
 core/                finding programs, folder dialogs, running, progress, exit codes (+ tests)
 webui/web/
   index.html, style.css, app.js     the shared interface
@@ -124,18 +122,18 @@ packaging/           AppStream metadata for software centres (developer name, de
 
 | Area | Status |
 |---|---|
-| Linux window build: rsync, find | Tested: real runs, dry runs, delete confirmations, progress, the command list, help, narrow layouts |
+| Interface: rsync, find | Tested: real runs, dry runs, delete confirmations, progress, the command list, help, narrow layouts |
 | find traps (`-size` rounding, `-mtime` whole days, `-delete` order) | Checked against GNU findutils 4.9 |
 | cron | Schedules, traps and next runs tested; **Add to my crontab** and **Preview** tested against a real crontab (backup, no edits to existing lines, duplicates skipped); cron's PATH checked on a real cron daemon; every systemd `OnCalendar` checked with `systemd-analyze` |
 | ssh & scp | Every task tested in the interface against a real OpenSSH 9.6 server: test connection (unknown host fails, accept-new works), remote command, scp of a folder with spaces, ssh-keygen (and refusing to overwrite), **Add to my ssh config** (backup, private file, duplicate names refused). The -p/-P trap, BatchMode and the "first value wins" config rule checked on real tools. ssh-copy-id is built only (it needs a password typed in a terminal) |
 | grep | Run in the interface against real files with GNU grep 3.11 (found, nothing found, sub-folders, file lists). The live test's pattern conversion agrees with GNU grep on 344 combinations |
-| FINDSTR & FIND | Command building, warnings and the live test checked against Microsoft's findstr reference. **Not yet run on Windows** |
-| FORFILES | Command building, dry runs and warnings checked in the interface against Microsoft's forfiles reference. **Not yet run on Windows** |
-| ICACLS | Command building checked in the interface against Microsoft's icacls reference. **Not yet run on Windows** |
-| `.deb` | Built, installed, run and removed on Ubuntu; menu entry validated |
+| FINDSTR & FIND | Command building, warnings and the live test checked against Microsoft's findstr reference. Run on Windows 11 Pro and Windows Server (native build) by Cameron, Dec 2026 |
+| FORFILES | Command building, dry runs and warnings checked in the interface against Microsoft's forfiles reference. Run on Windows 11 Pro and Windows Server (native build) by Cameron, Dec 2026 |
+| ICACLS | Command building checked in the interface against Microsoft's icacls reference. Run on Windows 11 Pro and Windows Server (native build) by Cameron, Dec 2026 |
+| `.deb` (native) | Built and installed by GitHub on every push (proves its GTK/WebKitGTK dependencies resolve); the native Linux app runs on Kubuntu 26.04 (Cameron, Dec 2026) |
 | Robocopy and FOR command building | Checked in the interface. FOR syntax checked against Microsoft's FOR reference |
-| Windows `.exe` (Robocopy runs, FOR via `cmd /c`) | Compiles, with its icon. **Not yet run on Windows** |
-| Native Wails build | **Not compiled here** (the build sandbox couldn't verify Go module checksums). Build it with `./build.sh native` |
+| Windows `.exe` (native, WebView2) | Runs on Windows 11 Pro and Windows Server (Cameron, Dec 2026): Robocopy, FOR, ICACLS, FORFILES, FINDSTR & FIND |
+| Native builds | Compiled by GitHub for every push and release; Linux runs on Kubuntu 26.04, Windows on Windows 11 Pro and Windows Server |
 
 ## Contributing and releases
 

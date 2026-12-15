@@ -1,6 +1,7 @@
-# Publishing a release: push a tag such as v0.4.0 and this builds the Linux
-# program, the .deb, the Windows .exe and the native Linux build, then attaches
-# them to a GitHub release for that tag.
+# Publishing a release: push a tag such as v0.8.0 and this builds the native
+# Linux program, the .deb (which installs it) and the native Windows .exe, then
+# attaches them to a GitHub release for that tag. Native only since 14 Dec 2026:
+# no browser-window builds are released.
 name: Release
 on:
   push:
@@ -27,19 +28,19 @@ jobs:
         run: ./build.sh test
       - name: Build
         run: |
-          ./build.sh
+          rm -rf dist
+          ./build.sh native
+          ./build.sh native-windows
           ./build.sh deb
-          ./build.sh native || echo "::warning::The native (Wails) build failed; the release continues without it."
-          ./build.sh native-windows || echo "::warning::The native Windows (Wails) build failed; the release continues without it."
+          sudo apt-get install -y ./dist/cscommandcoach_*_amd64.deb   # proves its dependencies resolve
+          cscommandcoach --version
           cd dist
-          mv cscommandcoach "cscommandcoach-linux-amd64"
-          mv cscommandcoach.exe "cscommandcoach-windows-amd64.exe"
-          [ -f cscommandcoach-native ] && mv cscommandcoach-native "cscommandcoach-native-linux-amd64" || true
-          [ -f cscommandcoach-native.exe ] && mv cscommandcoach-native.exe "cscommandcoach-native-windows-amd64.exe" || true
+          mv cscommandcoach-native "cscommandcoach-linux-amd64"
+          mv cscommandcoach-native.exe "cscommandcoach-windows-amd64.exe"
           sha256sum * > SHA256SUMS.txt
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* --title "csCommandCoach ${GITHUB_REF_NAME#v}" \
-            --notes "See [CHANGELOG.md](CHANGELOG.md) for what's new. Linux: install the .deb (\`sudo apt install ./cscommandcoach_*.deb\`). Windows: run the .exe (not yet tested on Windows). The "native" builds open in their own window with no browser needed (Linux: needs WebKitGTK 4.1; Windows: uses WebView2, built into Windows 11 and normally present on up-to-date Windows 10). SHA256SUMS.txt lists checksums for every file."
+            --notes "See [CHANGELOG.md](CHANGELOG.md) for what's new. Linux: install the .deb (\`sudo apt install ./cscommandcoach_*.deb\`), which also installs the GTK/WebKitGTK libraries it needs; or run cscommandcoach-linux-amd64 directly (needs WebKitGTK 4.1). Windows: run cscommandcoach-windows-amd64.exe (uses WebView2, built into Windows 11; tested on Windows 11 Pro and Windows Server). Both open in their own window; no browser needed. SHA256SUMS.txt lists checksums for every file."

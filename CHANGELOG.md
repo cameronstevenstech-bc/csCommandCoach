@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased (next batch)
+- **Native only.** Releases now contain only the native builds, which open in their own window with no browser:
+  - **The `.deb`** installs the native program and depends on GTK 3 and WebKitGTK 4.1, so apt installs them.
+  - **The Windows `.exe`** uses WebView2.
+  - **The browser-window build** is no longer released; it stays in the code for development and the automated interface tests.
+  - **`cscommandcoach --version`** now works in the native build.
+- Windows edition tested on Windows 11 Pro and Windows Server (Robocopy, FOR, ICACLS, FORFILES, FINDSTR & FIND).
 - **grep now includes fgrep and egrep,** the old names for `grep -F` and `grep -E`:
   - **Labels:** the pattern types say which old command each one replaces.
   - **A switch:** *Write it the old way* builds and runs the fgrep / egrep form.

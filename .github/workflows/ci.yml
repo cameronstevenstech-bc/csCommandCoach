@@ -19,7 +19,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rsync binutils-mingw-w64-x86-64 libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Vet and test
         run: ./build.sh test
-      - name: Window build (Linux + Windows) and .deb
-        run: ./build.sh && ./build.sh deb
-      - name: Native builds (Wails; no browser needed)
-        run: ./build.sh native && ./build.sh native-windows
+      - name: Native builds (Linux + Windows) and the .deb
+        run: ./build.sh native && ./build.sh native-windows && ./build.sh deb
+      - name: Install the .deb (checks its dependencies resolve)
+        run: sudo apt-get install -y ./dist/cscommandcoach_*_amd64.deb && cscommandcoach --version
