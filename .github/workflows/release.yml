@@ -17,7 +17,9 @@ jobs:
         with:
           go-version: stable
       - name: Tools
+        # The runner's packages.microsoft.com source sometimes answers 403; we need nothing from it.
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo apt-get update
           sudo apt-get install -y rsync binutils-mingw-w64-x86-64 libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Check the tag matches the app version
