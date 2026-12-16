@@ -139,6 +139,9 @@ func findFind() EngineInfo {
 	return e
 }
 
+// isCmdLine reports engines that run one Command Prompt line exactly as shown.
+func isCmdLine(id string) bool { return id == "cmd" || id == "wincopy" || id == "xcopy" }
+
 // findCmd is the Windows Command Prompt, which runs FOR and other built-ins.
 func findCmd() EngineInfo {
 	e := EngineInfo{ID: "cmd", Name: "Command Prompt"}
@@ -301,6 +304,9 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findFind()
 	case "cmd":
 		eng = findCmd()
+	case "wincopy", "xcopy": // COPY and XCOPY: run through cmd exactly as shown, with their own exit codes
+		eng = findCmd()
+		eng.ID, eng.Name = req.Engine, map[string]string{"wincopy": "COPY", "xcopy": "XCOPY"}[req.Engine]
 	case "crontab":
 		eng = findCrontab()
 	case "icacls":
@@ -332,7 +338,7 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 	if req.Dir != "" && !isDir(req.Dir) {
 		return StartResult{}, errors.New("the 'run in' folder doesn't exist: " + req.Dir)
 	}
-	if (req.Engine == "cmd" || req.Engine == "crontab" || req.Engine == "sshconfig") && strings.TrimSpace(req.Line) == "" {
+	if (isCmdLine(req.Engine) || req.Engine == "crontab" || req.Engine == "sshconfig") && strings.TrimSpace(req.Line) == "" {
 		return StartResult{}, errors.New("there's no command to run")
 	}
 	j, err := startJob(eng, req)

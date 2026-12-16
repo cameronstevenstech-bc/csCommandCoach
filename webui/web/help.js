@@ -13,6 +13,7 @@ function helpSections(cmd, info) {
     ssh: ["https://www.openssh.com/manual.html", "the OpenSSH manual pages (ssh, scp, ssh-keygen, ssh_config)"],
     forfiles: ["https://learn.microsoft.com/windows-server/administration/windows-commands/forfiles", "Microsoft's FORFILES reference"],
     grep: ["https://www.gnu.org/software/grep/manual/grep.html", "the GNU grep manual"],
+    wincopy: ["https://learn.microsoft.com/windows-server/administration/windows-commands/xcopy", "Microsoft's XCOPY reference (and COPY's)"],
     findstr: ["https://learn.microsoft.com/windows-server/administration/windows-commands/findstr", "Microsoft's FINDSTR reference (and find)"],
     cron: ["https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html", "crontab(5) on Ubuntu"],
     icacls: ["https://learn.microsoft.com/windows-server/administration/windows-commands/icacls", "Microsoft's icacls reference"] }[cmd.id];

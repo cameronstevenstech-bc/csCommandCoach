@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased (next batch)
+- **New: COPY & XCOPY** (Windows). One entry beside Robocopy, with a switch between the two.
+  - **COPY:**
+    - copy files;
+    - join files into one (`/B` binary or `/A` text);
+    - update a file's date (`copy /b file +,,`, the Windows cousin of `touch`).
+  - **XCOPY:**
+    - sub-folders (`/S`, `/S /E` or structure only with `/T /E`);
+    - hidden files `/H`;
+    - only newer `/D` or changed since a date `/D:MM-DD-YYYY`;
+    - existing only `/U`, `/EXCLUDE:`;
+    - folder `/I`, keep going `/C`, keep read-only `/K`;
+    - `/V /Z /J`, `/F /Q`.
+  - **Dry runs:** XCOPY adds `/L`, and COPY lists its sources with `dir /b`.
+  - **Warns about the traps** from Microsoft's references: a missing destination folder becomes a *file*; a wildcard into a non-folder joins everything into one file; XCOPY's "file or directory?" question; hidden files skipped and read-only marks dropped by default; text-mode joins stopping at Ctrl+Z; paths over 255 characters.
+  - **Prompts:** both ask before replacing files and nobody can answer here, so running in the app needs `/Y` (and `/I` for XCOPY). The app explains this instead of hanging.
+  - **XCOPY's exit codes** (0, 1, 2, 4, 5) are explained.
+  - **The PowerShell way:** `Copy-Item … -WhatIf`, `Get-Content | Set-Content`, `LastWriteTime = Get-Date`.
+- A task can now have no options at all; the tabs area says so instead of showing unrelated tabs.
 - **Native only.** Releases now contain only the native builds, which open in their own window with no browser:
   - **The `.deb`** installs the native program and depends on GTK 3 and WebKitGTK 4.1, so apt installs them.
   - **The Windows `.exe`** uses WebView2.

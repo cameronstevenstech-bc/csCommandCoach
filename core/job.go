@@ -106,7 +106,7 @@ func startJob(eng EngineInfo, req RunRequest) (*Job, error) {
 		j.parser = &lineParser{}
 	}
 	j.args = run
-	if eng.ID == "cmd" || eng.ID == "crontab" || eng.ID == "sshconfig" {
+	if isCmdLine(eng.ID) || eng.ID == "crontab" || eng.ID == "sshconfig" {
 		j.line = req.Line
 		j.display = req.Line
 	} else {
@@ -179,7 +179,7 @@ func (j *Job) run() {
 		return
 	}
 	var cmd *exec.Cmd
-	if j.engine.ID == "cmd" {
+	if isCmdLine(j.engine.ID) {
 		cmd = lineCommand(j.engine.Path, j.line) // sets its own hidden-window flags
 	} else {
 		cmd = exec.Command(j.engine.Path, j.args...)
@@ -372,6 +372,23 @@ func explainExit(engine string, code int) Exit {
 			return Exit{Code: 0, OK: true, Meaning: "Finished."}
 		}
 		return Exit{Code: code, Meaning: "FORFILES finished with an error code. If it printed 'No files found', nothing matched the folder, pattern and age; otherwise scroll up for its message."}
+	case "xcopy": // from Microsoft's xcopy reference
+		m := map[int]string{
+			0: "Files were copied without error.",
+			1: "No files were found to copy: check the source path and pattern.",
+			2: "You pressed Ctrl+C to stop XCOPY.",
+			4: "XCOPY couldn't start: not enough memory or disk space, a drive name it doesn't know, or a mistake in the command (the message above says which).",
+			5: "A disk write error happened: the destination may be full, read-only, or failing.",
+		}
+		if t, ok := m[code]; ok {
+			return Exit{Code: code, OK: code == 0, Meaning: t}
+		}
+		return Exit{Code: code, Meaning: "XCOPY finished with an unexpected code; scroll up for its messages."}
+	case "wincopy":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Finished. COPY's last line says how many files it copied."}
+		}
+		return Exit{Code: code, Meaning: "COPY reported a problem (for example 'The system cannot find the file specified', or a file copied onto itself). The message above says what."}
 	case "cmd":
 		if code == 0 {
 			return Exit{Code: 0, OK: true, Meaning: "Finished."}

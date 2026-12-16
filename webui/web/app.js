@@ -55,7 +55,7 @@ function isOn(d, v) {
 }
 const applies = d => !d.when || d.when(O(), F());
 // Commands can hide whole tabs (groups) or option cards until they're relevant, e.g. per ssh task.
-const groupsNow = () => { const v = C().groups.filter(g => !g.when || g.when(O(), F())); return v.length ? v : C().groups; };
+const groupsNow = () => C().groups.filter(g => !g.when || g.when(O(), F()));   // may be empty: a task with no options
 const shown = d => !d.show || d.show(O(), F());
 // options switched on by other options, e.g. rsync -a switches on -r -l -p -t -g -o -D
 function implied() {
@@ -218,7 +218,7 @@ function optCard(d) {
     <div class="row">${ctrl}<span class="flag">${esc(val(d.flag, O()) ?? "")}</span><span class="name">${esc(d.label)}</span>${risk}</div>${extra}${note}</div>`;
 }
 
-const curTab = () => { const v = groupsNow(); return v.some(g => g.id === P().tab) ? P().tab : v[0].id; };
+const curTab = () => { const v = groupsNow(); return v.some(g => g.id === P().tab) ? P().tab : (v[0] ? v[0].id : null); };
 function renderTabs() {
   const o = O(), imp = implied(), cur = curTab();
   $("#tabs").innerHTML = groupsNow().map((g, i) => {
@@ -231,6 +231,7 @@ function renderTabs() {
 }
 function renderGroups() {
   const g = C().groupIdx[curTab()];
+  if (!g) { $("#groups").innerHTML = `<p class="noopts">This task has no options: everything it needs is in the fields above.</p>`; renderTabs(); return; }
   $("#groups").innerHTML = `<section class="group" role="tabpanel" style="--gc:${g.color}"><div class="opts">${C().options.filter(o => o.g === g.id && shown(o)).map(optCard).join("")}</div></section>`;
   renderTabs();
 }
