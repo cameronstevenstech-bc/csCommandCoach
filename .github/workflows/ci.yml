@@ -27,3 +27,12 @@ jobs:
         run: ./build.sh native && ./build.sh native-windows && ./build.sh deb
       - name: Install the .deb (checks its dependencies resolve)
         run: sudo apt-get install -y ./dist/cscommandcoach_*_amd64.deb && cscommandcoach --version
+      - name: Keep the builds (download from the run's Summary page, kept 30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cscommandcoach-main-${{ github.sha }}
+          retention-days: 30
+          path: |
+            dist/cscommandcoach-native
+            dist/cscommandcoach-native.exe
+            dist/cscommandcoach_*_amd64.deb
