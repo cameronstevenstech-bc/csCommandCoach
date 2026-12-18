@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (0.20.0, the full command set)
+- **New: systemctl & journalctl** (Linux). Six tasks:
+  - Check a service (`status`) and List services (running, failed, all loaded, or installed with whether they start at boot).
+  - Start / stop / restart / reload, and Start at boot (`enable` / `disable`, with `--now`).
+  - Read the logs: `journalctl -u`, this boot or the one before (`-b`, `-b -1`), `--since`, errors only (`-p err`), last N lines, newest first, kernel only, follow.
+  - Timers (`list-timers`).
+  - Changing system services needs sudo, so those commands are written for a terminal; *Check it first* runs `status`. *My own services* (`--user`) can be changed right here.
+  - Runs set `SYSTEMD_PAGER=cat` so nothing waits for a pager. Exit codes 3 (not running) and 4 (no such service) are explained.
+  - Help pages: start vs enable, why did my service fail, who can read the logs.
+
 ## 0.8.0 — 18 Dec 2026
 - **New: git** (Linux edition; git also runs on Windows). Nine tasks:
   - **What's changed?** (`status`) and **History** (`log --oneline --graph --all -n 20`).

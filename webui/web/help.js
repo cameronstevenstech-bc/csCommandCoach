@@ -14,6 +14,7 @@ function helpSections(cmd, info) {
     forfiles: ["https://learn.microsoft.com/windows-server/administration/windows-commands/forfiles", "Microsoft's FORFILES reference"],
     grep: ["https://www.gnu.org/software/grep/manual/grep.html", "the GNU grep manual"],
     git: ["https://git-scm.com/docs", "the git reference manual"],
+    systemd: ["https://www.freedesktop.org/software/systemd/man/latest/systemctl.html", "the systemctl manual (and journalctl's, linked from it)"],
     wincopy: ["https://learn.microsoft.com/windows-server/administration/windows-commands/xcopy", "Microsoft's XCOPY reference (and COPY's)"],
     findstr: ["https://learn.microsoft.com/windows-server/administration/windows-commands/findstr", "Microsoft's FINDSTR reference (and find)"],
     cron: ["https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html", "crontab(5) on Ubuntu"],

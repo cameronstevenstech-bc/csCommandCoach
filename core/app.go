@@ -69,7 +69,7 @@ func (a *App) Info() Info {
 		Home: home, PathSep: string(os.PathSeparator), CanPick: a.PickerFn != nil || nativePickerAvailable()}
 	in.Engines = []EngineInfo{findRsync(), findRobocopy(), findFind(), findCmd(), findCrontab(), findIcacls(),
 		findSSH(), findSCP(), findSSHKeygen(), findSSHConfig(), findForfiles(), findGrep(),
-		findGrepNamed("fgrep"), findGrepNamed("egrep"), findGit()}
+		findGrepNamed("fgrep"), findGrepNamed("egrep"), findGit(), findSystemd("systemctl"), findSystemd("journalctl")}
 	in.Default = "rsync"
 	if runtime.GOOS == "windows" {
 		in.Default = "robocopy"
@@ -328,6 +328,8 @@ func (a *App) Start(req RunRequest) (StartResult, error) {
 		eng = findGrepNamed(req.Engine)
 	case "git":
 		eng = findGit()
+	case "systemctl", "journalctl":
+		eng = findSystemd(req.Engine)
 	default:
 		return StartResult{}, errors.New("unknown engine " + req.Engine)
 	}

@@ -187,8 +187,8 @@ func (j *Job) run() {
 	}
 	cmd.Dir = j.dir
 	cmd.Stdin = nil
-	if j.engine.ID == "git" {
-		cmd.Env = gitEnv()
+	if env := engineEnv(j.engine.ID); env != nil {
+		cmd.Env = env
 	}
 	stdout, _ := cmd.StdoutPipe()
 	stderr, _ := cmd.StderrPipe()
@@ -337,6 +337,21 @@ func explainExit(engine string, code int) Exit {
 	switch engine {
 	case "robocopy":
 		return robocopyExit(code)
+	case "systemctl":
+		switch code {
+		case 0:
+			return Exit{Code: 0, OK: true, Meaning: "Finished. For a status check, 0 means the service is running."}
+		case 3:
+			return Exit{Code: 3, Meaning: "The service isn't running (stopped, failed or never started). Its last log lines are shown above; Read its logs shows more."}
+		case 4:
+			return Exit{Code: 4, Meaning: "No such service. Check the name (List services shows them all), or tick 'My own services' for one that runs as you."}
+		}
+		return Exit{Code: code, Meaning: "systemctl reported a problem; the message is just above. 'Access denied' or 'Interactive authentication required' means it needs sudo: copy the command into a terminal."}
+	case "journalctl":
+		if code == 0 {
+			return Exit{Code: 0, OK: true, Meaning: "Finished. If you expected more, you may only be allowed to see your own logs: see Help → Who can read the logs."}
+		}
+		return Exit{Code: code, Meaning: "journalctl reported a problem; the message is just above."}
 	case "git":
 		switch code {
 		case 0:
