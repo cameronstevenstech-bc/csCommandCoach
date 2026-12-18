@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased (next batch)
+## 0.8.0 — 18 Dec 2026
+- **New: git** (Linux edition; git also runs on Windows). Nine tasks:
+  - **What's changed?** (`status`) and **History** (`log --oneline --graph --all -n 20`).
+  - **Stage** (`add -A`, `-u` or named files; dry run `add -n`) and **Commit** (`-m`, `-a`; dry run `commit --dry-run`).
+  - **Push & pull:** pull with `--ff-only` / `--rebase` / `--no-rebase`, checked first with `fetch --dry-run`; push with `-u`, `--follow-tags`, `push --dry-run`, and `--force-with-lease` as the only (confirmed) force option.
+  - **Branches:** list (`branch -a -vv`), new (`switch -c`), switch, delete (`branch -d`).
+  - **Undo:** unstage (`restore --staged`), throw away edits (`restore`, confirmed), fix the last commit (`commit --amend`), undo the last commit keeping the work (`reset --soft HEAD~1`), undo a pushed commit (`revert`).
+  - **Tags:** list, make (plain or annotated), push, delete here, delete on the remote (`push origin :refs/tags/NAME`, confirmed). Warns to pull before tagging.
+  - **Clone,** checked first with `ls-remote`.
+  - Every command uses `git -C FOLDER`, so the folder is in what you copy.
+  - **Help pages:** how git saves work, "push rejected (fetch first)", moving a tag put on the wrong commit, which undo to use, and running git here.
+  - **Never hangs:** runs set `GIT_TERMINAL_PROMPT=0`, `GIT_EDITOR=true` and `GIT_PAGER=cat`. Exit codes 1, 128 and 129 are explained.
+- **rsync recipes** added to *Handy recipes*: whole-system backup, dated snapshots with `--link-dest`, backup over ssh, resuming an interrupted copy (`-P`), and copying only the folder structure.
+- **New help page: Wiping a drive, hard disks vs SSDs.** Why zeroing an SSD isn't a reliable wipe, and what to use instead: NVMe `nvme format --ses=1/2` or `nvme sanitize`, SATA ATA Secure Erase with `hdparm` (and the "frozen" state), `blkdiscard`, `wipefs -a`, the drive makers' Windows tools, Reset this PC with *Clean data*, and encrypting from the start.
+- **CI** keeps each push's builds as a download for 30 days (Actions → the run → Artifacts), and no longer fails when GitHub's runner can't reach packages.microsoft.com.
 - **New: COPY & XCOPY** (Windows). One entry beside Robocopy, with a switch between the two.
   - **COPY:**
     - copy files;

@@ -13,6 +13,7 @@ function helpSections(cmd, info) {
     ssh: ["https://www.openssh.com/manual.html", "the OpenSSH manual pages (ssh, scp, ssh-keygen, ssh_config)"],
     forfiles: ["https://learn.microsoft.com/windows-server/administration/windows-commands/forfiles", "Microsoft's FORFILES reference"],
     grep: ["https://www.gnu.org/software/grep/manual/grep.html", "the GNU grep manual"],
+    git: ["https://git-scm.com/docs", "the git reference manual"],
     wincopy: ["https://learn.microsoft.com/windows-server/administration/windows-commands/xcopy", "Microsoft's XCOPY reference (and COPY's)"],
     findstr: ["https://learn.microsoft.com/windows-server/administration/windows-commands/findstr", "Microsoft's FINDSTR reference (and find)"],
     cron: ["https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html", "crontab(5) on Ubuntu"],
@@ -55,6 +56,31 @@ function helpSections(cmd, info) {
     { id: "exit", title: "Exit codes", html: `
       <h2>Exit codes</h2>
       <p>Every program finishes with a number, shown in the terminal's title bar with its meaning. 0 usually means success. rsync and find use other numbers for errors (find uses 1 when some folders couldn't be read). Robocopy is different: it adds codes together, and <b>anything below 8 is success</b> (1 copied, 2 extras found, 4 mismatches; 8 failures, 16 serious error). FOR finishes with the code of the last command it ran.</p>` },
+    { id: "wipe", title: "Wiping a drive: hard disks vs SSDs", html: `
+      <h2>Wiping a drive: hard disks vs SSDs</h2>
+      <p>Before selling, giving away or recycling a drive. Every method here destroys <b>everything</b> on the drive you name, so check the name with <code>lsblk</code> (model and size) first, and keep a backup of anything you need.</p>
+      <h3>Hard disks (spinning)</h3>
+      <p>Overwriting every sector once with zeros is enough for a normal hard disk:</p>
+      <pre>sudo dd if=/dev/zero of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+      <p>It takes hours on a large disk (it writes the whole surface). The drive's own ATA Secure Erase (below) also works on hard disks.</p>
+      <h3>SSDs and flash: overwriting isn't enough</h3>
+      <p>An SSD moves data around inside itself (wear levelling) and keeps spare cells you can't reach. Writing zeros over <code>/dev/sdX</code> can leave old copies in those cells, so zeroing an SSD is <b>not</b> a reliable wipe. Ask the drive to erase itself instead:</p>
+      <ul>
+        <li><b>NVMe SSDs</b> (<code>/dev/nvme0n1</code>), with the <code>nvme-cli</code> package. Check what it supports with <code>sudo nvme id-ctrl -H /dev/nvme0</code>, then use crypto erase (<code>--ses=2</code>) if listed, or user-data erase (<code>--ses=1</code>):
+        <pre>sudo nvme format /dev/nvme0n1 --ses=1</pre>
+        Newer drives also offer <code>nvme sanitize</code>, the most thorough erase.</li>
+        <li><b>SATA SSDs</b>: ATA Secure Erase with <code>hdparm</code>. The drive must say <i>not frozen</i> (many computers freeze drives at start-up; suspending and waking the computer often clears it). A temporary password is set, then the erase clears it:
+        <pre>sudo hdparm -I /dev/sdX | grep frozen
+sudo hdparm --user-master u --security-set-pass p /dev/sdX
+sudo hdparm --user-master u --security-erase p /dev/sdX</pre></li>
+        <li><b>Quick, not secure:</b> <code>sudo blkdiscard /dev/sdX</code> tells the SSD every block is unused. It's fast and good for reusing a drive yourself, but the drive decides when the cells are really cleared.</li>
+        <li><b>Clearing old partitions only:</b> <code>sudo wipefs -a /dev/sdX</code> removes partition tables and file-system signatures (including GPT's backup copy at the end of the disk). The data itself stays.</li>
+      </ul>
+      <p><b>Connect the drive directly</b> (SATA or M.2 inside the computer) for Secure Erase, Format or Sanitize. Through a USB adapter these commands may not get through, and an interrupted erase can leave the drive locked or unusable. If a SATA erase is interrupted, <code>sudo hdparm --user-master u --security-disable p /dev/sdX</code> removes the password.</p>
+      <h3>Windows</h3>
+      <p>The drive maker's tool (Samsung Magician, Crucial Storage Executive, WD Dashboard and others) can run Secure Erase or Sanitize. For a whole PC, <i>Settings → System → Recovery → Reset this PC → Remove everything</i>, with <i>Clean data</i> switched on, wipes the system drive before reinstalling Windows.</p>
+      <h3>The easiest wipe is planned ahead</h3>
+      <p>A drive encrypted from the start (LUKS on Linux, BitLocker on Windows) only holds scrambled data. Destroying the key (or a crypto erase) makes it unreadable in seconds.</p>` },
     { id: "keys", title: "Keyboard shortcuts", html: `
       <h2>Keyboard shortcuts</h2>
       <table><tr><td><code>F1</code></td><td>Help (opens the reference entry for the option under the pointer)</td></tr>

@@ -116,6 +116,21 @@ const COPY_HELP = (engine, info) => [
     <pre>rsync -a -h -x --exclude=.cache/ ${escH(info.home || "/home/you")}/ /media/you/USB/home-backup</pre>
     <h3>USB stick formatted FAT32 or exFAT (rsync)</h3>
     <p>These drives can't store Linux permissions or owners, and round times to 2 seconds. Use <code>-r -t --modify-window=1</code> instead of <code>-a</code> (the <i>Backup to USB drive</i> preset).</p>
+    <h3>Back up the whole system (rsync)</h3>
+    <pre>sudo rsync -aAXH --info=progress2 --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} / /mnt/backup/system</pre>
+    <p><code>-A</code> and <code>-X</code> keep permissions lists and extended attributes, <code>-H</code> hard links. The excluded folders are filled in by the running system (or are where other drives are mounted), so only their empty shells are copied. The backup drive must be under one of them, or rsync copies the backup into itself. The <code>{…}</code> list is expanded by bash; in a script without bash, write one <code>--exclude</code> per folder.</p>
+    <h3>Dated snapshots that only store what changed (rsync)</h3>
+    <pre>rsync -a --delete --link-dest=/mnt/backup/2026-12-17 ${escH(info.home || "/home/you")}/ /mnt/backup/2026-12-18/</pre>
+    <p>Each run makes a new dated folder that looks like a full copy, but files unchanged since the previous snapshot (<code>--link-dest</code>, an absolute path) are hard links to it and take no extra space. Delete any old snapshot folder and the others stay complete. The backup drive must support hard links (ext4, Btrfs, NTFS; not FAT32 or exFAT).</p>
+    <h3>Back up to another computer or a NAS over ssh (rsync)</h3>
+    <pre>rsync -avh -e 'ssh -p 2222' ${escH(info.home || "/home/you")}/Documents/ you@nas.local:backup/Documents/</pre>
+    <p>The colon in <code>you@nas.local:</code> makes it remote; leave out <code>-e …</code> for the standard port 22. Set up a key first (ssh &amp; scp → Make a key, Install my key), so it doesn't ask for a password.</p>
+    <h3>Resume a big copy that was interrupted (rsync)</h3>
+    <pre>rsync -avhP /mnt/usb/videos/ /storage/videos/</pre>
+    <p><code>-P</code> keeps partly-copied files (<code>--partial</code>) and shows progress. Run the same command again after an interruption: finished files are skipped and the partial one is used as a starting point, which saves the most time over a network.</p>
+    <h3>Copy only the folder structure, no files (rsync)</h3>
+    <pre>rsync -a --include='*/' --exclude='*' /storage/Photos/ /mnt/new-drive/Photos/</pre>
+    <p>The include rule keeps every folder, then the exclude rule skips every file. Handy for setting up the same layout on a new drive. Robocopy's way is <code>/E /XF *</code>, or XCOPY's <code>/T /E</code>.</p>
     <h3>Mirror Documents to a NAS (Robocopy)</h3>
     <pre>robocopy C:\\Users\\you\\Documents \\\\nas\\backup\\Documents /MIR /R:2 /W:5 /XJ /FFT</pre>
     <h3>Copy only new photos (Robocopy)</h3>

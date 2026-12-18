@@ -187,6 +187,9 @@ func (j *Job) run() {
 	}
 	cmd.Dir = j.dir
 	cmd.Stdin = nil
+	if j.engine.ID == "git" {
+		cmd.Env = gitEnv()
+	}
 	stdout, _ := cmd.StdoutPipe()
 	stderr, _ := cmd.StderrPipe()
 	j.cmd = cmd
@@ -334,6 +337,18 @@ func explainExit(engine string, code int) Exit {
 	switch engine {
 	case "robocopy":
 		return robocopyExit(code)
+	case "git":
+		switch code {
+		case 0:
+			return Exit{Code: 0, OK: true, Meaning: "Finished."}
+		case 1:
+			return Exit{Code: 1, Meaning: "git had nothing to do or found differences (for example 'nothing to commit'). Read the message just above; often nothing is wrong."}
+		case 128:
+			return Exit{Code: 128, Meaning: "git stopped with a fatal error: most often 'not a git repository' (wrong folder), a rejected push, or a sign-in it couldn't ask for here. The reason is printed just above."}
+		case 129:
+			return Exit{Code: 129, Meaning: "git didn't understand an option (usage error). This git may be older than the command expects."}
+		}
+		return Exit{Code: code, Meaning: "git reported a problem; the reason is printed just above."}
 	case "find":
 		if code == 0 {
 			return Exit{Code: 0, OK: true, Meaning: "Finished. Every folder was searched."}
