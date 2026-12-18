@@ -620,7 +620,7 @@ async function poll() {
   if (p.current && st.running) stats.push(`<span class="cur" title="${esc(p.current)}">${esc(p.current)}</span>`);
   if (p.note) stats.push(`<span class="cur">${esc(p.note)}</span>`);
   $("#progStats").innerHTML = stats.join("");
-  $(".prog-note").hidden = !known && !p.bytesTotal;
+  $(".prog-note").hidden = !p.bytesTotal && !p.filesTotal; // the note is about copies: only show it when files or data are being counted
   if (st.running) { setTimeout(poll, 400); renderCommand(); return; }
   JOB.polling = false;
   $("#btnStop").disabled = true;
