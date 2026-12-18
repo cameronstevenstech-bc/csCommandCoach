@@ -14,6 +14,7 @@
   - **Never hangs:** runs set `GIT_TERMINAL_PROMPT=0`, `GIT_EDITOR=true` and `GIT_PAGER=cat`. Exit codes 1, 128 and 129 are explained.
 - **rsync recipes** added to *Handy recipes*: whole-system backup, dated snapshots with `--link-dest`, backup over ssh, resuming an interrupted copy (`-P`), and copying only the folder structure.
 - **New help page: Wiping a drive, hard disks vs SSDs.** Why zeroing an SSD isn't a reliable wipe, and what to use instead: NVMe `nvme format --ses=1/2` or `nvme sanitize`, SATA ATA Secure Erase with `hdparm` (and the "frozen" state), `blkdiscard`, `wipefs -a`, the drive makers' Windows tools, Reset this PC with *Clean data*, and encrypting from the start.
+- **Window size:** the native window now opens at 1200 × 1010 when the screen has room, shrinks to fit when it doesn't, and fills small screens (the Steam Deck's 1280 × 800, 1366 × 768 laptops). The minimum is 1000 × 640, lowered automatically on screens too small for it.
 - **CI** keeps each push's builds as a download for 30 days (Actions → the run → Artifacts), and no longer fails when GitHub's runner can't reach packages.microsoft.com.
 - **New: COPY & XCOPY** (Windows). One entry beside Robocopy, with a switch between the two.
   - **COPY:**

@@ -33,11 +33,13 @@ func main() {
 	icon, _ := fs.ReadFile(webui.FS(), "icon-256.png")
 
 	err := wails.Run(&options.App{
-		Title:            "csCommandCoach",
-		Width:            1360,
-		Height:           900,
-		MinWidth:         440, // the layout works down to 420 px wide
-		MinHeight:        520,
+		Title: "csCommandCoach",
+		// Opens at the preferred size; OnDomReady then fits it to the screen
+		// (core.PlanWindow: shrink to fit, fill small screens like the Steam Deck).
+		Width:            core.PreferredWidth,
+		Height:           core.PreferredHeight,
+		MinWidth:         440, // raised to core.MinWidth x core.MinHeight once the screen is known
+		MinHeight:        480,
 		BackgroundColour: &options.RGBA{R: 0x12, G: 0x23, B: 0x2E, A: 255},
 		AssetServer:      &assetserver.Options{Assets: webui.FS()},
 		OnStartup: func(ctx context.Context) {
@@ -51,6 +53,7 @@ func main() {
 			app.URLOpenerFn = func(u string) error { wruntime.BrowserOpenURL(ctx, u); return nil }
 			app.ClipboardFn = func(t string) error { return wruntime.ClipboardSetText(ctx, t) }
 		},
+		OnDomReady: func(ctx context.Context) { fitWindow(ctx) },
 		OnBeforeClose: func(ctx context.Context) bool {
 			if !app.Busy() {
 				return false
@@ -74,4 +77,27 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// fitWindow sizes the window for the screen it opened on (see core.PlanWindow).
+func fitWindow(ctx context.Context) {
+	screens, err := wruntime.ScreenGetAll(ctx)
+	if err != nil || len(screens) == 0 {
+		return
+	}
+	s := screens[0]
+	for _, sc := range screens {
+		if sc.IsCurrent {
+			s = sc
+			break
+		}
+	}
+	p := core.PlanWindow(s.Size.Width, s.Size.Height)
+	wruntime.WindowSetMinSize(ctx, p.MinWidth, p.MinHeight)
+	if p.Maximise {
+		wruntime.WindowMaximise(ctx)
+		return
+	}
+	wruntime.WindowSetSize(ctx, p.Width, p.Height)
+	wruntime.WindowCenter(ctx)
 }

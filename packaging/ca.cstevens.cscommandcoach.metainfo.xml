@@ -47,7 +47,7 @@
   <releases>
     <release version="0.8.0" date="2026-12-18">
       <description>
-        <p>New: git (what's changed, history, stage, commit, push and pull, branches, undo, tags, clone) and COPY &amp; XCOPY for Windows. grep now covers fgrep and egrep. New rsync recipes and a help page on wiping hard disks and SSDs. Releases are now native only.</p>
+        <p>New: git (what's changed, history, stage, commit, push and pull, branches, undo, tags, clone) and COPY &amp; XCOPY for Windows. grep now covers fgrep and egrep. New rsync recipes and a help page on wiping hard disks and SSDs. Releases are now native only. The window opens at a comfortable size for the screen, filling small screens such as the Steam Deck.</p>
       </description>
     </release>
     <release version="0.7.1" date="2026-12-11">
