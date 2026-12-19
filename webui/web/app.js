@@ -148,7 +148,7 @@ function renderHeader() {
   setHint();
   const ei = engineInfo(c.engine);
   let note = "";
-  if (!ei.canRun) note = `<b>Build and learn only here.</b> ${esc(ei.whyNotRun || "")}`;
+  if (!ei.canRun) note = `<b>${S.sim ? "Build, learn and simulate here." : "Build and learn only here."}</b> ${esc(ei.whyNotRun || "")}`;
   else if (ei.version) note = `Using ${esc(c.name)} ${esc(ei.version)} at <code>${esc(ei.path)}</code>.`;
   $("#engineNote").innerHTML = note;
   $("#compactRow").style.visibility = c.compactable ? "visible" : "hidden";
@@ -342,7 +342,7 @@ function setHint(el) {
   h.classList.toggle("idle", !HINT_EL);
 }
 function toggleSim() {
-  S.sim = !S.sim; save(); renderHeader(); renderCommand();
+  S.sim = !S.sim; save(); renderAll();
   toast(S.sim ? "Simulation on: Run shows what would happen and changes nothing." : "Simulation off: Run runs commands for real.");
 }
 function openSettings() {
@@ -633,10 +633,10 @@ function simulate(b, dry) {
   appendLines(L);
   $("#termState").textContent = "Simulated: nothing changed"; $("#termState").className = "term-state ok";
   $("#btnStop").disabled = true;
-  $("#progFill").style.width = "0%"; $("#progStats").textContent = ""; document.querySelector(".prog").hidden = true;
+  $("#progFill").style.width = "0%"; $("#progStats").textContent = ""; document.querySelector("#term .prog").hidden = true;
 }
 function openTerm(r, dry) {
-  document.querySelector(".prog").hidden = false;
+  document.querySelector("#term .prog").hidden = false;
   $("#term").hidden = false; $("#log").innerHTML = ""; JOB.next = 0;
   const added = r.added || [];
   appendLines([{ text: (dry ? "DRY RUN — nothing will change." : "Running…") + (added.length ? "  csCommandCoach added: " + added.join("; ") : ""), stream: "info" }]);
