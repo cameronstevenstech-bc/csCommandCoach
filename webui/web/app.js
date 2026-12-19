@@ -139,12 +139,12 @@ function renderHeader() {
   led.setAttribute("aria-label", `Show ${other} commands too`);
   const key = edition() === "linux" ? "Alt+W" : "Alt+L";
   led.dataset.hint = S.showOther
-    ? `Lit: ${other} commands are in the slider too (build and learn only). Click or ${key} to hide them.`
-    : `Dark: ${ed.name} commands only. Click or ${key} to add ${other} commands, to build and learn.`;
+    ? `Lit: ${other} commands are in the list too. Click or ${key} to hide them.`
+    : `Dark: ${ed.name} commands only. Click or ${key} to add ${other} commands.`;
   const sl = $("#ledSim");
   sl.classList.toggle("on", S.sim); sl.setAttribute("aria-checked", String(S.sim));
-  sl.dataset.hint = S.sim ? "Simulation is on: Run shows what would happen and changes nothing. Click or Alt+S to run commands for real."
-    : "Simulation is off: Run really runs the command. Click or Alt+S to switch simulation back on.";
+  sl.dataset.hint = S.sim ? "Simulation on: nothing really runs. Click or Alt+S to run for real."
+    : "Simulation off: commands really run. Click or Alt+S to simulate.";
   setHint();
   const ei = engineInfo(c.engine);
   let note = "";
