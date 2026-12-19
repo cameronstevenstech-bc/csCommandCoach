@@ -129,7 +129,7 @@ function renderHeader() {
   const other = edition() === "linux" ? "Windows" : "Linux";
   const key0 = edition() === "linux" ? "Alt+W" : "Alt+L";
   const item = id => { const x = COMMANDS[id], run = engineInfo(x.engine).canRun;
-    return `<button role="menuitem" class="cm-item${id === S.cmd ? " on" : ""}" data-cmd="${id}"><b>${esc(x.name)}</b><span>${esc(x.title)}</span>${run ? "" : `<i>build only</i>`}</button>`; };
+    return `<button role="menuitem" class="cm-item${id === S.cmd ? " on" : ""}" data-cmd="${id}"><b>${esc(x.name)}</b><span>${esc(x.title)}</span>${run ? "" : `<i>${S.sim ? "simulate only" : "build only"}</i>`}</button>`; };
   const mine = visibleCommands().filter(id => COMMANDS[id].os === edition()), theirs = visibleCommands().filter(id => COMMANDS[id].os !== edition());
   $("#cmdMenu").innerHTML = `<div class="cm-head">${esc(ed.name)}</div>${mine.map(item).join("")}${theirs.length ? `<div class="cm-head">${other} edition</div>${theirs.map(item).join("")}` : ""}
     <div class="cm-note">${S.showOther ? `${other} commands are included (build and learn only). The blue light (or ${key0}) hides them.` : `The blue light beside the slider (or ${key0}) adds ${other} commands.`}</div>`;
