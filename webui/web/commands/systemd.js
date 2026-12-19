@@ -214,6 +214,20 @@ registerCommand({
   },
   alt: () => null,
 
+  simulate(ctx) {
+    const f = ctx.f, o = ctx.o, t = sdTask(f), u = sdUnit(f) || "cups";
+    if ((t === "control" || t === "boot") && ctx.dry) return [`● ${u}.service - Example service`, "     Loaded: loaded (/usr/lib/systemd/system/" + u + ".service; enabled; preset: enabled)", "     Active: active (running) since Fri 2026-12-18 08:02:11 MST; 13h ago"];
+    switch (t) {
+      case "status": return [`● ${u}.service - Example service`, `     Loaded: loaded (/usr/lib/systemd/system/${u}.service; enabled; preset: enabled)`, "     Active: active (running) since Fri 2026-12-18 08:02:11 MST; 13h ago", "   Main PID: 1234 (" + u + ")", "      Tasks: 2", "     Memory: 6.1M", "", `Dec 18 08:02:11 my-computer systemd[1]: Started ${u}.service - Example service.`];
+      case "list": return o.state === "failed" ? ["  UNIT                  LOAD   ACTIVE SUB    DESCRIPTION", "● backup-nas.service    loaded failed failed Nightly backup to the NAS", "", "1 loaded units listed."]
+        : ["  UNIT                     LOAD   ACTIVE SUB     DESCRIPTION", "  cups.service             loaded active running CUPS Scheduler", "  NetworkManager.service   loaded active running Network Manager", "  ssh.service              loaded active running OpenBSD Secure Shell server", "", "3 loaded units listed."];
+      case "timers": return ["NEXT                        LEFT     LAST                        PASSED  UNIT                 ACTIVATES", "Sat 2026-12-19 00:00:00 MST 2h 18min Fri 2026-12-18 00:00:01 MST 21h ago logrotate.timer      logrotate.service", "Sat 2026-12-19 06:31:12 MST 8h       Fri 2026-12-18 06:12:40 MST 15h ago apt-daily.timer      apt-daily.service"];
+      case "control": return [`(no output: ${u} was ${({ start: "started", stop: "stopped", restart: "restarted", "reload-or-restart": "reloaded" })[o.act || "restart"]}. Check a service shows its new state.)`];
+      case "boot": return o.boot === "disable" ? [`Removed "/etc/systemd/system/multi-user.target.wants/${u}.service".`] : [`Created symlink /etc/systemd/system/multi-user.target.wants/${u}.service → /usr/lib/systemd/system/${u}.service.`];
+      case "logs": return [`Dec 18 21:02:11 my-computer ${u}[1234]: Starting up`, `Dec 18 21:02:12 my-computer ${u}[1234]: error: cannot open /etc/${u}/settings.conf: No such file or directory`, `Dec 18 21:02:12 my-computer systemd[1]: ${u}.service: Failed with result 'exit-code'.`];
+    }
+  },
+
   help: () => [
     { id: "sd-basics", title: "Services: start vs enable", html: `
       <h2>Services: start vs enable</h2>

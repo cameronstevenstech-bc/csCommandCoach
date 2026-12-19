@@ -74,6 +74,16 @@ textarea.lines { width: 100%; resize: vertical; font: 13px/1.5 var(--mono); back
 .led i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2c4a6e, #142640 60%, #0a1424); box-shadow: inset 0 -1px 2px rgba(0,0,0,.5), 0 0 0 1px rgba(120,170,230,.18); transition: background .2s, box-shadow .2s; }
 .led.on i { background: radial-gradient(circle at 35% 35%, #d8ecff, #3d9bff 55%, #1452a8); box-shadow: 0 0 6px rgba(80,160,255,.85), 0 0 14px rgba(60,140,255,.45), inset 0 -1px 2px rgba(0,0,0,.3); }
 .led.on { color: var(--ink); }
+.led.sim i { background: radial-gradient(circle at 35% 35%, #2c5a3e, #143a22 60%, #0a2414); box-shadow: inset 0 -1px 2px rgba(0,0,0,.5), 0 0 0 1px rgba(120,230,160,.18); }
+.led.sim.on i { background: radial-gradient(circle at 35% 35%, #dcffe8, #3ddc7a 55%, #138a42); box-shadow: 0 0 6px rgba(70,230,130,.85), 0 0 14px rgba(50,210,110,.45), inset 0 -1px 2px rgba(0,0,0,.3); }
+.settings { width: 560px; max-width: 94vw; padding: 22px 26px; }
+.settings h2 { margin: 0 0 14px; }
+.settings label.set { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.settings label.set input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); }
+.settings label.set b { display: block; margin-bottom: 3px; }
+.settings label.set span { color: var(--mute); font-size: 13px; line-height: 1.45; }
+.settings .btns { display: flex; justify-content: flex-end; margin-top: 14px; }
+.log .sim { color: #6fe39b; }
 
 /* layout */
 main { flex: 1; display: grid; grid-template-columns: 1fr clamp(300px, 28vw, 380px); gap: 16px; padding: 16px 18px calc(var(--dock-h) + 14px); overflow: hidden; min-height: 0; }

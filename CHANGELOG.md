@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased (0.20.0, the full command set)
+- **New: Simulation mode, on by default.** A green **Simulation** light in the header (or Alt+S, or the new **Settings** box in the footer) switches it.
+  - With it on, the Run button becomes **Simulate**: the terminal shows what would happen, marked SIMULATION, and nothing runs or changes.
+  - It works for every command, on either system, including ones that need sudo or belong to the other edition.
+  - Commands can supply realistic sample output (git and systemctl do); the others describe what they would do, from their summary.
+  - The "Are you sure?" checks still appear, so you practise them too.
+  - The setting is remembered.
+- **New: Settings** (footer): Simulation mode, and showing the other edition's commands.
 - **New: systemctl & journalctl** (Linux). Six tasks:
   - Check a service (`status`) and List services (running, failed, all loaded, or installed with whether they start at boot).
   - Start / stop / restart / reload, and Start at boot (`enable` / `disable`, with `--now`).

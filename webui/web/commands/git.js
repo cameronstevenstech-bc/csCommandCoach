@@ -386,6 +386,28 @@ registerCommand({
 
   alt: () => null,
 
+  // sample output for simulation mode (example names, not the user's)
+  simulate(ctx) {
+    const f = ctx.f, o = ctx.o, t = gitTask(f), n = gitTrim(f, "tname") || "v1.0.0", b = gitTrim(f, "bname") || "fix-footer";
+    switch (t) {
+      case "status": return o.short ? ["## main...origin/main [ahead 1]", " M README.md", "A  docs/guide.md", "?? notes.txt"]
+        : ["On branch main", "Your branch is ahead of 'origin/main' by 1 commit.", "", "Changes to be committed:", "\tnew file:   docs/guide.md", "", "Changes not staged for commit:", "\tmodified:   README.md", "", "Untracked files:", "\tnotes.txt"];
+      case "log": return ["* 3f9c2a1 (HEAD -> main) Fix the footer on narrow windows", "* 8b41d07 (origin/main) Add the guide", "| * 52e0b9c (fix-footer) Try a smaller font", "|/", "* 1c7a3f4 (tag: v1.0.0) First release"];
+      case "add": return ctx.dry ? ["add 'README.md'", "add 'docs/guide.md'", "add 'notes.txt'"] : ["(git add prints nothing when it works; What's changed? now lists these as staged)"];
+      case "commit": return [`[main 3f9c2a1] ${gitTrim(f, "msg") || "Your message"}`, " 2 files changed, 14 insertions(+), 3 deletions(-)"];
+      case "sync": return f.way === "push" ? ["To github.com:you/project.git", "   8b41d07..3f9c2a1  main -> main"]
+        : ["From github.com:you/project", "   8b41d07..9d2e6f0  main       -> origin/main", "Updating 8b41d07..9d2e6f0", "Fast-forward", " README.md | 4 ++--", " 1 file changed, 2 insertions(+), 2 deletions(-)"];
+      case "branch": return ({ list: ["* main         3f9c2a1 [origin/main: ahead 1] Fix the footer", "  fix-footer   52e0b9c Try a smaller font", "  remotes/origin/main 8b41d07 Add the guide"],
+        new: [`Switched to a new branch '${b}'`], switch: [`Switched to branch '${b}'`], del: [`Deleted branch ${b} (was 52e0b9c).`] })[gitBr(f)];
+      case "undo": return ({ unstage: ["(no output: the files are unstaged, your edits are still there)"], discard: ["(no output: the edits are gone, the files match the last commit)"],
+        fix: ["[main 4a8d1e2] " + (gitTrim(f, "amsg") || "Fix the footer on narrow windows"), " Date: Fri Dec 18 21:40 2026 -0700", " 3 files changed, 15 insertions(+), 3 deletions(-)"],
+        uncommit: ["(no output: the last commit is undone; its changes are staged again)"], revert: ["[main 6c3b8f5] Revert \"Fix the footer on narrow windows\"", " 1 file changed, 3 insertions(+), 3 deletions(-)"] })[gitUndo(f)];
+      case "tag": return ({ list: ["v0.9.0          Beta", "v1.0.0          First release"], make: ["(no output: the tag is on commit 3f9c2a1, on this computer only)"],
+        push: ["To github.com:you/project.git", ` * [new tag]         ${n} -> ${n}`], del: [`Deleted tag '${n}' (was 3f9c2a1)`], rdel: ["To github.com:you/project.git", ` - [deleted]         ${n}`] })[gitTag(f)];
+      case "clone": return ["Cloning into 'project'...", "remote: Enumerating objects: 412, done.", "Receiving objects: 100% (412/412), 1.21 MiB | 4.80 MiB/s, done.", "Resolving deltas: 100% (198/198), done."];
+    }
+  },
+
   help: info => [
     { id: "git-model", title: "How git saves work", html: `
       <h2>How git saves work</h2>

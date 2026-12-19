@@ -23,7 +23,7 @@ async function api(name, ...args) {
 // ---------------- state ----------------
 const STORE = "cscommandcoach.state";
 let INFO = { os: "linux", engines: [], canPick: false };
-let S = { cmd: "", showOther: false, compact: false, per: {} };
+let S = { cmd: "", showOther: false, compact: false, sim: true, per: {} }; // sim: simulation mode, on by default
 let HOT = null;
 let JOB = { polling: false, next: 0, lastStatus: null };
 
@@ -141,6 +141,10 @@ function renderHeader() {
   led.dataset.hint = S.showOther
     ? `Lit: ${other} commands are in the slider too (build and learn only). Click or ${key} to hide them.`
     : `Dark: ${ed.name} commands only. Click or ${key} to add ${other} commands, to build and learn.`;
+  const sl = $("#ledSim");
+  sl.classList.toggle("on", S.sim); sl.setAttribute("aria-checked", String(S.sim));
+  sl.dataset.hint = S.sim ? "Simulation is on: Run shows what would happen and changes nothing. Click or Alt+S to run commands for real."
+    : "Simulation is off: Run really runs the command. Click or Alt+S to switch simulation back on.";
   setHint();
   const ei = engineInfo(c.engine);
   let note = "";
@@ -262,6 +266,12 @@ function renderCommand() {
   $("#btnRun").textContent = val(c.runLabel, ctx) || "Run"; $("#btnDry").textContent = val(c.dryLabel, ctx) || "Dry run";
   $("#btnDry").hidden = c.noDry ? !!val(c.noDry, ctx) : false;
   $("#runNote").textContent = !ei.canRun ? "Build and learn only on this computer: copy the command to use it elsewhere." : !ready ? val(c.needsText, ctx) : "";
+  if (S.sim) { // simulation: anything complete can be simulated, on any system, with or without sudo
+    const complete = !b.tokens.some(t => /\bmissing\b/.test(t.cls || "") || (t.parts || []).some(p => /\bmissing\b/.test(p.cls || "")));
+    $("#btnRun").disabled = !complete || running; $("#btnRun").textContent = "Simulate";
+    $("#btnDry").hidden = true;
+    $("#runNote").textContent = !complete ? (val(c.needsText, ctx) || "Fill in the missing parts to simulate.") : "Simulation is on: nothing runs. The green light (Alt+S) or Settings turns it off.";
+  }
 }
 
 function renderSummary() {
@@ -331,6 +341,21 @@ function setHint(el) {
   h.textContent = HINT_EL && document.body.contains(HINT_EL) && HINT_EL.dataset.hint ? HINT_EL.dataset.hint : "Point at a control up here for a quick explanation.";
   h.classList.toggle("idle", !HINT_EL);
 }
+function toggleSim() {
+  S.sim = !S.sim; save(); renderHeader(); renderCommand();
+  toast(S.sim ? "Simulation on: Run shows what would happen and changes nothing." : "Simulation off: Run runs commands for real.");
+}
+function openSettings() {
+  const other = edition() === "linux" ? "Windows" : "Linux", k = edition() === "linux" ? "Alt+W" : "Alt+L";
+  $("#settingsBody").innerHTML = `<h2>Settings</h2>
+    <label class="set"><input type="checkbox" id="setSim" ${S.sim ? "checked" : ""}><div><b>Simulation mode</b><span>Run shows what the command would do, as sample output marked SIMULATION, and changes nothing on this computer. On by default; the green light in the header (or Alt+S) switches it too.</span></div></label>
+    <label class="set"><input type="checkbox" id="setOther" ${S.showOther ? "checked" : ""}><div><b>Show ${other} commands too</b><span>Adds the ${other} edition's commands to the list, to build, learn and simulate. Same as the blue light (or ${k}).</span></div></label>
+    <div class="btns"><button class="primary" data-close>Done</button></div>`;
+  $("#mSettings").hidden = false;
+  $("#setSim").onchange = e => { if (e.target.checked !== S.sim) toggleSim(); };
+  $("#setOther").onchange = e => { if (e.target.checked !== S.showOther) toggleOther(); };
+  $("#settingsBody").onclick = e => { if (e.target.closest("[data-close]")) $("#mSettings").hidden = true; };
+}
 function toggleOther() {
   S.showOther = !S.showOther; save();
   if (!visibleCommands().includes(S.cmd)) switchCommand(visibleCommands()[0]); else renderHeader();
@@ -350,6 +375,8 @@ function wire() {
   $("#cmdNext").onclick = () => stepCommand(1);
   $("#cmdDots").onclick = e => { const b = e.target.closest("[data-dot]"); if (b && b.dataset.dot !== S.cmd) { const v = visibleCommands(); SLIDE = v.indexOf(b.dataset.dot) > v.indexOf(S.cmd) ? "right" : "left"; switchCommand(b.dataset.dot); } };
   $("#ledOther").onclick = toggleOther;
+  $("#ledSim").onclick = toggleSim;
+  $("#btnSettings").onclick = openSettings;
   const top = $("header.top");
   top.addEventListener("mouseover", e => { const el = e.target.closest("[data-hint]"); if (el !== HINT_EL) setHint(el); });
   top.addEventListener("mouseleave", () => setHint(null));
@@ -460,6 +487,7 @@ function wire() {
     else if (e.key === "Escape") { const m = [...document.querySelectorAll(".modal")].find(m => !m.hidden); if (m) closeModal(m); else { $(".side").classList.remove("open"); $("#cmdMenu").hidden = true; } }
     else if (e.ctrlKey && e.shiftKey && (e.key === "C" || e.key === "c")) { e.preventDefault(); copyCommand(); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === (edition() === "linux" ? "KeyW" : "KeyL")) { e.preventDefault(); toggleOther(); setHint($("#ledOther")); }
+    else if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); toggleSim(); setHint($("#ledSim")); }
     else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); stepCommand(e.key === "ArrowRight" ? 1 : -1); }
     else if (e.altKey && /^Digit[1-9]$/.test(e.code)) { const g = groupsNow()[+e.code.slice(5) - 1]; if (g) { e.preventDefault(); showTab(g.id, true); } }
   });
@@ -562,6 +590,7 @@ async function run(dry) {
     if (ok === "dry") return run(true);
     if (!ok) return;
   }
+  if (S.sim) return simulate(b, dry);
   try {
     const r = await api("Start", { engine: b.engine, args: b.line === null ? b.args : [], line: b.line || "", dir: b.dir || "", dry: !!dry });
     openTerm(r, dry);
@@ -572,15 +601,42 @@ function confirmDanger(list, b) {
     $("#confirmBody").innerHTML = `<h2>${esc(val(C().confirmTitle, makeCtx(false)) || "This command changes or deletes files")}</h2>
       <ul>${list.map(([f, eff]) => `<li><code>${esc(f)}</code>: ${esc(eff)}</li>`).join("")}</ul>
       <p style="font:13px var(--mono);background:#0A141B;padding:8px 10px;border-radius:8px;word-break:break-all">${esc(commandText(b))}</p>
-      <p>A dry run shows exactly what would be affected without changing anything.</p>
-      <div class="btns"><button id="cfCancel">Cancel</button><button class="secondary" id="cfDry">Dry run first</button><button class="danger" id="cfRun">Run it</button></div>`;
+      <p>${S.sim ? "Simulation is on, so nothing will really run: this is the check you'd see before running it for real." : "A dry run shows exactly what would be affected without changing anything."}</p>
+      <div class="btns"><button id="cfCancel">Cancel</button><button class="secondary" id="cfDry">Dry run first</button><button class="danger" id="cfRun">${S.sim ? "Simulate it" : "Run it"}</button></div>`;
     $("#mConfirm").hidden = false;
     const done = v => { $("#mConfirm").hidden = true; res(v); };
     $("#cfCancel").onclick = () => done(false); $("#cfDry").onclick = () => done("dry"); $("#cfRun").onclick = () => done(true);
     $("#cfDry").focus();
   });
 }
+// ---------------- simulation ----------------
+// Shows what a command would do without running anything. A command can supply
+// simulate(ctx) returning sample output lines; otherwise its summary is used.
+const htmlText = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g, " ").trim(); };
+function simulate(b, dry) {
+  const c = C(), ctx = makeCtx(!!dry);
+  $("#term").hidden = false; $("#log").innerHTML = ""; JOB.next = 0;
+  const L = [{ text: "SIMULATION: nothing was run, and nothing on this computer changed.", stream: "sim" },
+             { text: "$ " + commandText(b), stream: "info" }];
+  let out = null;
+  try { out = c.simulate ? c.simulate.call(c, ctx) : null; } catch (e) { out = null; }
+  if (out && out.length) {
+    L.push({ text: "Sample output (example files and names, not yours):", stream: "info" });
+    out.forEach(x => L.push({ text: x, stream: "out" }));
+  } else {
+    const { L: S2, W } = c.summary.call(c, makeCtx(false));
+    L.push({ text: "What it would do:", stream: "info" });
+    S2.forEach(x => L.push({ text: "• " + htmlText(x), stream: "out" }));
+    (W || []).forEach(([, t]) => L.push({ text: "! " + htmlText(t), stream: "info" }));
+  }
+  L.push({ text: "To run it for real, switch off Simulation (the green light, Alt+S, or Settings).", stream: "sim" });
+  appendLines(L);
+  $("#termState").textContent = "Simulated: nothing changed"; $("#termState").className = "term-state ok";
+  $("#btnStop").disabled = true;
+  $("#progFill").style.width = "0%"; $("#progStats").textContent = ""; document.querySelector(".prog").hidden = true;
+}
 function openTerm(r, dry) {
+  document.querySelector(".prog").hidden = false;
   $("#term").hidden = false; $("#log").innerHTML = ""; JOB.next = 0;
   const added = r.added || [];
   appendLines([{ text: (dry ? "DRY RUN — nothing will change." : "Running…") + (added.length ? "  csCommandCoach added: " + added.join("; ") : ""), stream: "info" }]);
