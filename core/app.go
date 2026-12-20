@@ -146,7 +146,7 @@ func isCmdLine(id string) bool { return id == "cmd" || id == "wincopy" || id == 
 func findCmd() EngineInfo {
 	e := EngineInfo{ID: "cmd", Name: "Command Prompt"}
 	if runtime.GOOS != "windows" {
-		e.WhyNotRun = "FOR is built into the Windows Command Prompt, so on this computer csCommandCoach can build and copy it but not run it."
+		e.WhyNotRun = "This is built into the Windows Command Prompt, so on this computer csCommandCoach can build and copy it but not run it."
 		return e
 	}
 	p := os.Getenv("ComSpec")

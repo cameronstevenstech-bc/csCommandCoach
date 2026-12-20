@@ -12,6 +12,10 @@
   - Risky but non-deleting commands (git's "throw away my edits", force push, service changes) keep the single "Are you sure?".
   - It also appears in simulation, for practice. It's ready for dd and diskpart to require the disk's name as well.
 - **New: Settings** (footer): Simulation mode, and showing the other edition's commands.
+- **New: SET & ECHO** (Windows). Show, set, do arithmetic (`set /a`), ask (`set /p`), cut or replace part of a variable (`%NAME:~0,4%`, `%NAME:old=new%`), and print a message (ECHO).
+  - A **Command Prompt / .bat file / .cmd file** switch writes it for where it will run: in a batch file a literal `%` becomes `%%`.
+  - Help pages cover quoting (`set "NAME=value"`), `%` vs `%%`, delayed expansion (`!VAR!`), the `.bat` vs `.cmd` ERRORLEVEL difference, ECHO's traps (`echo:`, `^&`, `>file echo`), and `setx` (new windows only, the 1024-character cut, why not to use it on PATH).
+  - Each has the PowerShell way and sample output. Prompt lines run here; batch-file forms are for copying.
 - **New: systemctl & journalctl** (Linux). Six tasks:
   - Check a service (`status`) and List services (running, failed, all loaded, or installed with whether they start at boot).
   - Start / stop / restart / reload, and Start at boot (`enable` / `disable`, with `--now`).
