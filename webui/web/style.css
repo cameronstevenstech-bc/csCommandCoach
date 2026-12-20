@@ -68,6 +68,10 @@ textarea.lines { width: 100%; resize: vertical; font: 13px/1.5 var(--mono); back
 .footlink:hover, .footlink:focus-visible { color: var(--accent2); }
 .footlink kbd { font-size: 10px; padding: 0 4px; border-color: var(--line); color: var(--dim); }
 .footsep { color: var(--line); font-size: 11px; }
+.led.footled { padding: 0 2px; margin: 0; gap: 5px; border: 0; font: 600 10.5px var(--mono); color: var(--dim); }
+.led.footled.on { color: #6fe39b; }
+.led.footled i { width: 8px; height: 8px; }
+.led.footled:hover span, .led.footled:focus-visible span { color: var(--accent2); }
 /* LED switch: dark blue = this edition only, lit blue = the other edition's commands too. */
 .led { display: flex; align-items: center; gap: 7px; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 6px 8px; color: var(--mute); font: 600 11px var(--mono); letter-spacing: .03em; cursor: pointer; margin-left: 2px; }
 .led:hover, .led:focus-visible { border-color: var(--line); background: var(--bg); color: var(--ink); }

@@ -348,7 +348,7 @@ function toggleSim() {
 function openSettings() {
   const other = edition() === "linux" ? "Windows" : "Linux", k = edition() === "linux" ? "Alt+W" : "Alt+L";
   $("#settingsBody").innerHTML = `<h2>Settings</h2>
-    <label class="set"><input type="checkbox" id="setSim" ${S.sim ? "checked" : ""}><div><b>Simulation mode</b><span>Run shows what the command would do, as sample output marked SIMULATION, and changes nothing on this computer. On by default; the green light in the header (or Alt+S) switches it too.</span></div></label>
+    <label class="set"><input type="checkbox" id="setSim" ${S.sim ? "checked" : ""}><div><b>Simulation mode</b><span>Run shows what the command would do, as sample output marked SIMULATION, and changes nothing on this computer. On by default; the green Simulation light in the footer (or Alt+S) switches it too.</span></div></label>
     <label class="set"><input type="checkbox" id="setOther" ${S.showOther ? "checked" : ""}><div><b>Show ${other} commands too</b><span>Adds the ${other} edition's commands to the list, to build, learn and simulate. Same as the blue light (or ${k}).</span></div></label>
     <div class="btns"><button class="primary" data-close>Done</button></div>`;
   $("#mSettings").hidden = false;

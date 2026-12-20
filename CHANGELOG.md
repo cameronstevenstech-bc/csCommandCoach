@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased (0.20.0, the full command set)
-- **New: Simulation mode, on by default.** A green **Simulation** light in the header (or Alt+S, or the new **Settings** box in the footer) switches it.
+- **New: Simulation mode, on by default.** A green **Simulation** light in the footer, between About and Settings (or Alt+S, or the new **Settings** box) switches it.
   - With it on, the Run button becomes **Simulate**: the terminal shows what would happen, marked SIMULATION, and nothing runs or changes.
   - It works for every command, on either system, including ones that need sudo or belong to the other edition.
   - **Every command shows realistic sample output**, labelled as examples. It follows your choices: rsync with `-i` shows the itemised list, Robocopy shows its summary table and exit code, FOR fills in `%~zI` with a size, and FIND `/C` shows a count. git and systemctl carry their own; the older commands' samples are in `commands/samples.js`.
