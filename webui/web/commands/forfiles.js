@@ -118,9 +118,9 @@ registerCommand({
   danger(ctx) {
     const o = ctx.o, f = ctx.f, act = o.act || "", c = (f.cmd || "").toLowerCase();
     const where = `${(f.mask || "*").trim() || "*"} in ${(f.path || "the folder").trim()}${o.S ? " and every folder below it" : ""}`;
-    if (act === "del") return [["del /q", `Deletes every matching file (${where}), with no Recycle Bin.`]];
+    if (act === "del") return [["del /q", `Deletes every matching file (${where}), with no Recycle Bin.`, "destroy"]];
     if (act === "move") return [["move", `Moves every matching file (${where}) to ${(f.dest || "the other folder").trim()}.`]];
-    if (act === "rd") return [["rd", `Removes every matching empty folder (${where}).`]];
+    if (act === "rd") return [["rd", `Removes every matching empty folder (${where}).`, "destroy"]];
     if (act === "custom" && /\b(del|erase|rd|rmdir|move|ren|rename|format|icacls|takeown)\b/.test(c)) return [["your command", `Runs "${f.cmd.trim()}" on every match (${where}).`]];
     return [];
   },

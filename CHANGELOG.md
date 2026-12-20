@@ -7,6 +7,10 @@
   - **Every command shows realistic sample output**, labelled as examples. It follows your choices: rsync with `-i` shows the itemised list, Robocopy shows its summary table and exit code, FOR fills in `%~zI` with a size, and FIND `/C` shows a count. git and systemctl carry their own; the older commands' samples are in `commands/samples.js`.
   - The "Are you sure?" checks still appear, so you practise them too.
   - The setting is remembered.
+- **New: "Are you really sure?"** for commands that delete or move files away. After "Are you sure?", a second step shows the command again; Run stays greyed out until you type a word shown on screen, different each time (any case; Enter works).
+  - Applies to: rsync `--delete`, `--delete-excluded`, `--remove-source-files` (Mirror, Move); Robocopy `/MIR`, `/PURGE`, `/MOV`, `/MOVE`; `find -delete` and `-exec rm` and similar; FORFILES `del` and `rd`; FOR when its DO command deletes.
+  - Risky but non-deleting commands (git's "throw away my edits", force push, service changes) keep the single "Are you sure?".
+  - It also appears in simulation, for practice. It's ready for dd and diskpart to require the disk's name as well.
 - **New: Settings** (footer): Simulation mode, and showing the other edition's commands.
 - **New: systemctl & journalctl** (Linux). Six tasks:
   - Check a service (`status`) and List services (running, failed, all loaded, or installed with whether they start at boot).

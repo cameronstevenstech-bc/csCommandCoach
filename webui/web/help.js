@@ -51,7 +51,8 @@ function helpSections(cmd, info) {
     { id: "run", title: "Dry runs, running & Stop", html: `
       <h2>Dry runs, running and stopping</h2>
       <p><b>Dry run</b> shows what the command would do without changing anything (each command does this its own way, explained in its help). <b>Run</b> does it for real. Both open the terminal panel, which shows everything the program prints.</p>
-      <p>Commands that delete or change files ask first, with a <i>Dry run first</i> button. <b>Stop</b> interrupts the program; on Linux it's asked to stop cleanly first.</p>
+      <p>Commands that change files in a risky way ask <b>"Are you sure?"</b> first, with a <i>Dry run first</i> button. Commands that <b>delete or move files away</b> (rsync and Robocopy mirroring or moving, <code>find -delete</code>, FORFILES and FOR when they delete) then ask <b>"Are you really sure?"</b>: Run stays greyed out until you type the word shown, a different one each time, so it can't be clicked through out of habit. Both steps also appear in simulation, so you can practise them safely.</p>
+      <p><b>Stop</b> interrupts the program; on Linux it's asked to stop cleanly first.</p>
       <p>Progress bars appear for commands that can report progress, such as copies; other commands show a moving bar and a count of output lines. Progress and time left are estimates.</p>
       <p><b>Passwords:</b> csCommandCoach can't type passwords. For commands that need administrator rights or SSH passwords, copy the command and run it in a terminal yourself.</p>` },
     { id: "exit", title: "Exit codes", html: `

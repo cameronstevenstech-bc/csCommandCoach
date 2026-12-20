@@ -580,13 +580,24 @@ function pickFolder(start, title) {
 function dangerList(ctx) {
   const c = C();
   if (c.danger) return c.danger.call(c, ctx);
-  return c.options.filter(d => d.risk === "danger" && ctx.on(d.id)).map(d => [d.flag, d.effect]);
+  // options marked risk "danger" delete or move files away: they get the second, typed confirmation
+  return c.options.filter(d => d.risk === "danger" && ctx.on(d.id)).map(d => [d.flag, d.effect, "destroy"]);
+}
+// Danger items: [flag, text] asks "Are you sure?"; [flag, text, "destroy"] also asks "Are you really sure?"
+// and needs a random word typed; [flag, text, "destroy", "sdb"] also needs that exact text (a disk's name).
+const GUARD_WORDS = ["CEDAR", "RIVER", "GRANITE", "MAPLE", "SPRUCE", "CANYON", "GLACIER", "MEADOW", "ORCHARD", "LANTERN",
+  "PEBBLE", "TIMBER", "COMET", "BEACON", "WILLOW", "FALCON", "SUMMIT", "RAVEN", "BISON", "LARCH", "OTTER", "ASPEN", "BOULDER", "TRILLIUM"];
+let lastGuardWord = "";
+function guardWord() {
+  let w; do { w = GUARD_WORDS[Math.floor(Math.random() * GUARD_WORDS.length)]; } while (w === lastGuardWord);
+  return (lastGuardWord = w);
 }
 async function run(dry) {
   const b = build(dry), c = C();
   const danger = dry ? [] : dangerList(makeCtx(false));
   if (danger.length) {
-    const ok = await confirmDanger(danger, b);
+    let ok = await confirmDanger(danger, b);
+    if (ok === true && danger.some(d => d[2] === "destroy")) ok = await confirmReally(danger, b);
     if (ok === "dry") return run(true);
     if (!ok) return;
   }
@@ -596,13 +607,37 @@ async function run(dry) {
     openTerm(r, dry);
   } catch (err) { toast(err.message || String(err)); }
 }
+// Second step for commands that delete: "Are you really sure?", with a random word to type.
+function confirmReally(list, b) {
+  return new Promise(res => {
+    const word = guardWord(), names = list.filter(d => d[2] === "destroy" && d[3]).map(d => d[3]);
+    const need = [word, ...names];
+    const verb = S.sim ? "simulate" : "run";
+    $("#confirmBody").innerHTML = `<h2 class="really">Are you really sure?</h2>
+      <p>${list.filter(d => d[2] === "destroy").map(d => `<code>${esc(d[0])}</code>`).join(", ")} ${S.sim ? "would delete or move files for real. Practise the check here: nothing runs in simulation." : "deletes or moves files, and <b>there's no undo</b>. Check the command once more:"}</p>
+      <p class="cmdline">${esc(commandText(b))}</p>
+      <label class="guard">To ${verb} it, type <b class="gword">${esc(word)}</b><input id="cfWord" autocomplete="off" spellcheck="false" aria-label="Type ${esc(word)} to ${verb} it"></label>
+      ${names.map((n, i) => `<label class="guard">…and the disk's name, <b class="gword">${esc(n)}</b><input class="cfName" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="Type ${esc(n)}"></label>`).join("")}
+      <div class="btns"><button id="cfCancel">Cancel</button><button class="secondary" id="cfDry">Dry run first</button><button class="danger" id="cfRun" disabled>${S.sim ? "Simulate it" : "Run it"}</button></div>`;
+    $("#mConfirm").hidden = false;
+    const inputs = [$("#cfWord"), ...document.querySelectorAll("#confirmBody .cfName")];
+    const matches = () => inputs.every((el, i) => el.value.trim().toUpperCase() === need[i].toUpperCase());
+    const done = v => { $("#mConfirm").hidden = true; res(v); };
+    inputs.forEach(el => {
+      el.oninput = () => { $("#cfRun").disabled = !matches(); el.classList.toggle("ok", el.value.trim().toUpperCase() === need[inputs.indexOf(el)].toUpperCase()); };
+      el.onkeydown = e => { if (e.key === "Enter" && matches()) done(true); };
+    });
+    $("#cfCancel").onclick = () => done(false); $("#cfDry").onclick = () => done("dry"); $("#cfRun").onclick = () => { if (matches()) done(true); };
+    $("#cfWord").focus();
+  });
+}
 function confirmDanger(list, b) {
   return new Promise(res => {
     $("#confirmBody").innerHTML = `<h2>${esc(val(C().confirmTitle, makeCtx(false)) || "This command changes or deletes files")}</h2>
-      <ul>${list.map(([f, eff]) => `<li><code>${esc(f)}</code>: ${esc(eff)}</li>`).join("")}</ul>
+      <ul>${list.map(([f, eff, lvl]) => `<li><code>${esc(f)}</code>: ${esc(eff)}${lvl === "destroy" ? ' <span class="risk danger">deletes</span>' : ""}</li>`).join("")}</ul>
       <p style="font:13px var(--mono);background:#0A141B;padding:8px 10px;border-radius:8px;word-break:break-all">${esc(commandText(b))}</p>
       <p>${S.sim ? "Simulation is on, so nothing will really run: this is the check you'd see before running it for real." : "A dry run shows exactly what would be affected without changing anything."}</p>
-      <div class="btns"><button id="cfCancel">Cancel</button><button class="secondary" id="cfDry">Dry run first</button><button class="danger" id="cfRun">${S.sim ? "Simulate it" : "Run it"}</button></div>`;
+      <div class="btns"><button id="cfCancel">Cancel</button><button class="secondary" id="cfDry">Dry run first</button><button class="danger" id="cfRun">${list.some(d => d[2] === "destroy") ? "Continue…" : S.sim ? "Simulate it" : "Run it"}</button></div>`;
     $("#mConfirm").hidden = false;
     const done = v => { $("#mConfirm").hidden = true; res(v); };
     $("#cfCancel").onclick = () => done(false); $("#cfDry").onclick = () => done("dry"); $("#cfRun").onclick = () => done(true);

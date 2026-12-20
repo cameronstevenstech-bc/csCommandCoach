@@ -372,3 +372,12 @@ button.mini { padding: 2px 9px; font-size: 12px; letter-spacing: 0; text-transfo
 .pulls { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .pull { font-size: 12px; padding: 3px 10px; border-radius: 14px; background: transparent; border-style: dashed; color: var(--mute); }
 .pull:hover { color: var(--ink); }
+
+/* "Are you really sure?" (destructive commands) */
+#confirmBody h2.really { color: #ff8a7a; }
+#confirmBody .cmdline { font: 13px var(--mono); background: #0A141B; padding: 8px 10px; border-radius: 8px; word-break: break-all; }
+#confirmBody label.guard { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 4px; }
+#confirmBody .gword { font: 600 16px var(--mono); letter-spacing: .08em; color: var(--ink); background: #0A141B; border: 1px dashed #ff8a7a; border-radius: 6px; padding: 3px 10px; user-select: none; }
+#confirmBody label.guard input { flex: 1 1 180px; font: 15px var(--mono); text-transform: uppercase; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+#confirmBody label.guard input.ok { border-color: #ff8a7a; box-shadow: 0 0 0 2px rgba(255,138,122,.25); }
+#confirmBody button.danger:disabled { opacity: .45; cursor: not-allowed; }

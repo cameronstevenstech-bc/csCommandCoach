@@ -173,7 +173,7 @@ registerCommand({
 
   danger(ctx) {
     const P = forParts({ ...ctx, dry: false });
-    return P.dangerous ? [["DO " + (ctx.f.do || "").trim().split(/\s+/)[0], "The DO command changes or deletes files, and runs once for every item in the loop" + (P.kind === "/R" ? ", in every sub-folder." : ".")]] : [];
+    return P.dangerous ? [["DO " + (ctx.f.do || "").trim().split(/\s+/)[0], "The DO command changes or deletes files, and runs once for every item in the loop" + (P.kind === "/R" ? ", in every sub-folder." : "."), "destroy"]] : [];
   },
 
   summary(ctx) {

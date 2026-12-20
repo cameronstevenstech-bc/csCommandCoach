@@ -166,9 +166,9 @@ registerCommand({
 
   danger(ctx) {
     const o = ctx.o, act = o.act || "";
-    if (act === "-delete") return [["-delete", "Deletes every match permanently. There's no undo and no Trash."]];
+    if (act === "-delete") return [["-delete", "Deletes every match permanently. There's no undo and no Trash.", "destroy"]];
     if ((act === "-exec;" || act === "-exec+" || act === "-ok") && DANGER_VERBS.test(findSplit(o.cmd || "")[0] || ""))
-      return [["-exec " + findSplit(o.cmd)[0], "Runs " + findSplit(o.cmd)[0] + " on every match, which changes or removes files."]];
+      return [["-exec " + findSplit(o.cmd)[0], "Runs " + findSplit(o.cmd)[0] + " on every match, which changes or removes files.", "destroy"]];
     return [];
   },
 
