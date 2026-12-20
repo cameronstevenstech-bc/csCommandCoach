@@ -12,6 +12,15 @@
   - Risky but non-deleting commands (git's "throw away my edits", force push, service changes) keep the single "Are you sure?".
   - It also appears in simulation, for practice. It's ready for dd and diskpart to require the disk's name as well.
 - **New: Settings** (footer): Simulation mode, and showing the other edition's commands.
+- **New: sed** (Linux). Find and replace, delete lines, show lines (by number, or from one pattern to another), and add a line after or before matches.
+  - **Plain text by default:** dots, stars and slashes match themselves; csCommandCoach adds sed's backslashes and picks a separator your text doesn't use (`s|/usr/local|/opt|g`). Basic and `-E` extended regex too, with the pattern helper.
+  - **Changing the file is a choice:** show the result (default), `-i.bak` (one "Are you sure?") or `-i` with no backup (the "Are you really sure?" step). **Preview** prints only the lines that would change (`-n …p`).
+  - A **try-out** box shows the result on pasted lines. The model was checked against GNU sed 4.9 on 575 combinations.
+  - Help pages: sed in five commands, editing in place safely (`-iE`, `-n` with `-i`, `> same-file`), slashes and `&`.
+- **New: awk** (Linux). Pick columns, keep matching rows, add up / average / largest (also per group), count lines or values.
+  - Separator choices (spaces, commas, tabs, colons, semicolons, bars), skip the headings line, output separator.
+  - Programs use only what every awk has, so they work with mawk (Ubuntu and Kubuntu's default), gawk and busybox. gawk 5.3's `--csv` is offered, with a warning that mawk lacks it. The engine note says which awk you have.
+  - Checked against mawk 1.3.4 on 480 combinations. Help pages: awk in one minute, which awk, awk traps.
 - **New: SET & ECHO** (Windows). Show, set, do arithmetic (`set /a`), ask (`set /p`), cut or replace part of a variable (`%NAME:~0,4%`, `%NAME:old=new%`), and print a message (ECHO).
   - A **Command Prompt / .bat file / .cmd file** switch writes it for where it will run: in a batch file a literal `%` becomes `%%`.
   - Help pages cover quoting (`set "NAME=value"`), `%` vs `%%`, delayed expansion (`!VAR!`), the `.bat` vs `.cmd` ERRORLEVEL difference, ECHO's traps (`echo:`, `^&`, `>file echo`), and `setx` (new windows only, the 1024-character cut, why not to use it on PATH).
