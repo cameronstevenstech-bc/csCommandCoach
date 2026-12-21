@@ -25,8 +25,10 @@ Get the latest files from the **[Releases](../../releases)** page:
 - **Copy** the command, **Dry run** it, or **Run** it in a built-in terminal. Copies show a progress bar, speed and time left.
 - Windows commands show **the PowerShell way** alongside, and cron shows **the systemd timer way**.
 - Click the command name for the list of commands, or use **‹ ›** to step between them (or **Alt+←** / **Alt+→**, or click a dot). The blue light to the right adds the other system's commands: lit is on, dark is off (**Alt+W** in the Linux edition, **Alt+L** in the Windows edition).
-- Point at anything in the header (or at Help and About in the footer) and the orange-framed box at the top right explains it.
+- Point at anything in the header (or at Help, About, Simulation and Settings in the footer) and the orange-framed box at the top right explains it.
 - **F1** opens the help: general pages, pages for the current command, and its full option reference. **About** shows csTechnologies and cstevens.ca.
+- **Simulation mode is on by default.** The green **Simulation** light in the footer (or **Alt+S**, or **Settings**) switches it. While it's on, Run becomes **Simulate**: you see the command and realistic sample output, and nothing runs or changes. Switch it off to run commands for real.
+- **Guardrails:** anything risky asks "Are you sure?" first. Commands that delete or overwrite with no way back also ask "Are you really sure?" and only run once you type the word shown.
 - Fits narrow windows. The tabs shorten, the Explain panel slides out from the header, and the scrollbars stay thin and navy.
 
 ## Editions and commands
@@ -42,7 +44,9 @@ Each computer gets its own edition, chosen automatically:
 | Remote computers / clean-ups | **ssh & scp** (connect, run, copy, keys, shortcuts) | **FORFILES** |
 | Searching inside files | **grep**, including fgrep and egrep (with the pattern helper) | **FINDSTR & FIND** (with the pattern helper) |
 | Projects | **git** (status, history, stage, commit, push & pull, branches, undo, tags, clone) | (git runs on Windows too: switch on the blue light) |
-| Coming next | systemctl & journalctl, sed & awk, Processes (ps, pgrep, pkill), dd, rm, tar, ln | SET & ECHO (variables, .bat vs .cmd), sfc & DISM, SCHTASKS, TASKLIST & TASKKILL, DEL & RMDIR, MKLINK, DIR, winget |
+| Services and logs / variables | **systemctl & journalctl** | **SET & ECHO** (variables, `%` vs `%%`, .bat vs .cmd, setx) |
+| Editing text | **sed** (find and replace, with Preview and `-i.bak`) and **awk** (columns, filters, totals) | (PowerShell's -replace and Import-Csv are shown with them) |
+| Coming next | Processes (ps, pgrep, pkill), apt, ip, tar, ffmpeg, sudo, xargs, ln, rm, dd | sfc & DISM, TASKLIST & TASKKILL, winget, netsh & ipconfig, SCHTASKS, net use, MKLINK, DIR, DEL & RMDIR, diskpart, bcdedit |
 
 The full plan is in the project's `cscommandcoach/ROADMAP.md`. Click the blue light beside the slider (it lights up) to explore the other system's commands. They can be built and learned, but not run, on this computer.
 
@@ -121,7 +125,7 @@ packaging/           AppStream metadata for software centres (developer name, de
 - Exit codes are translated into plain language.
 - Passwords can't be typed in for you. Use SSH keys, or copy the command into a terminal.
 
-## Testing status (0.7.0)
+## Testing status (0.20.0)
 
 | Area | Status |
 |---|---|
@@ -136,6 +140,10 @@ packaging/           AppStream metadata for software centres (developer name, de
 | `.deb` (native) | Built and installed by GitHub on every push (proves its GTK/WebKitGTK dependencies resolve); the native Linux app runs on Kubuntu 26.04 (Cameron, Dec 2026) |
 | Robocopy and FOR command building | Checked in the interface. FOR syntax checked against Microsoft's FOR reference |
 | Windows `.exe` (native, WebView2) | Runs on Windows 11 Pro and Windows Server (Cameron, Dec 2026): Robocopy, FOR, ICACLS, FORFILES, FINDSTR & FIND |
+| systemctl & journalctl | Command building and samples checked in the interface; this test environment has no running systemd, so real runs are for Kubuntu |
+| SET & ECHO | Checked against Microsoft's set, setx and echo references; real runs are for Windows |
+| sed & awk | The app's previews agree with GNU sed 4.9 on 575 combinations and mawk 1.3.4 on 480; real runs in the interface (Preview, `-i.bak` edit, per-group totals) |
+| Simulation & guardrails | Every preset simulated; both guardrail steps tested with a real rsync Mirror |
 | Native builds | Compiled by GitHub for every push and release; Linux runs on Kubuntu 26.04, Windows on Windows 11 Pro and Windows Server |
 
 ## Contributing and releases
@@ -145,7 +153,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The main rule: every explanation is fact
 GitHub Actions run the tests and builds on every push. To publish a release, set `AppVersion` in `core/app.go` (and `winres/cscommandcoach.rc`), add the version to `CHANGELOG.md`, then push a matching tag:
 
 ```bash
-git tag v0.4.0 && git push origin v0.4.0
+git tag v0.20.0 && git push origin v0.20.0
 ```
 
 The Release workflow attaches the files above to the release. It also tries the native Wails build, which needs GitHub's runner and doesn't need your machine.

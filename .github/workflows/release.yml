@@ -1,4 +1,4 @@
-# Publishing a release: push a tag such as v0.8.0 and this builds the native
+# Publishing a release: push a tag such as v0.20.0 and this builds the native
 # Linux program, the .deb (which installs it) and the native Windows .exe, then
 # attaches them to a GitHub release for that tag. Native only since 14 Dec 2026:
 # no browser-window builds are released.

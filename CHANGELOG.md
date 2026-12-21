@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (0.20.0, the full command set)
+## 0.20.0 (21 Dec 2026)
+
+The first part of the full command set. The rest follows in later 0.2x releases, then 1.0.0.
 - **New: Simulation mode, on by default.** A green **Simulation** light in the footer, between About and Settings (or Alt+S, or the new **Settings** box) switches it.
   - With it on, the Run button becomes **Simulate**: the terminal shows what would happen, marked SIMULATION, and nothing runs or changes.
   - It works for every command, on either system, including ones that need sudo or belong to the other edition.

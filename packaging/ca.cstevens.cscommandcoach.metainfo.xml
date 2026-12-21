@@ -45,6 +45,11 @@
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.20.0" date="2026-12-21">
+      <description>
+        <p>New: Simulation mode, on by default: the green light in the footer (or Alt+S, or Settings) shows what a command would do, with realistic sample output, and runs nothing. Dangerous commands now ask "Are you really sure?" and need a word typed before they run. New commands: systemctl &amp; journalctl, sed and awk for Linux, and SET &amp; ECHO for Windows.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-18">
       <description>
         <p>New: git (what's changed, history, stage, commit, push and pull, branches, undo, tags, clone) and COPY &amp; XCOPY for Windows. grep now covers fgrep and egrep. New rsync recipes and a help page on wiping hard disks and SSDs. Releases are now native only. The window opens at a comfortable size for the screen, filling small screens such as the Steam Deck.</p>
